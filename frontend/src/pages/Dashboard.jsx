@@ -11,7 +11,7 @@ import StatusPill from "../components/StatusPill.jsx";
 import { createLog, SIMULATION_STEPS } from "../simulation/simulationSteps.js";
 import QuantumScene from "../visuals/QuantumScene.jsx";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:5000`;
 const STEP_DURATION = 1800;
 const modes = [
   ["normal", "Normal Encrypted Communication"],

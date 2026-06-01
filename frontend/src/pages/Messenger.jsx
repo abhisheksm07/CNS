@@ -4,7 +4,7 @@ import { Home, MessageSquare, Send, ShieldCheck, User, Users, Lock, ShieldAlert 
 import ParticleField from "../components/ParticleField.jsx";
 import { SIMULATION_STEPS } from "../simulation/simulationSteps.js";
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:5000`;
 
 export default function Messenger({ onHome }) {
   const [room, setRoom] = useState("quantum-room-1");
