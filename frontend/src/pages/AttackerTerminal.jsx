@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import { Home, Terminal, Zap, ShieldAlert, Eye, Radio, Activity, Lock } from "lucide-react";
 
-const API = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:5000`;
+const API = import.meta.env.VITE_API_URL || `http://${import.meta.env.VITE_BACKEND_HOST || window.location.hostname}:${import.meta.env.VITE_BACKEND_PORT || 5000}`;
 
 export default function AttackerTerminal({ onHome }) {
   const [isJoined, setIsJoined] = useState(false);

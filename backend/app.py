@@ -7,6 +7,10 @@ eventlet.monkey_patch()
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_socketio import SocketIO, emit
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 import uuid
 from crypto.secure_channel import simulate_secure_transmission
@@ -279,6 +283,9 @@ def handle_sender_message(payload):
         ACTIVE_TRANSMISSIONS[tx_id]["stepId"] = step_id
         ACTIVE_TRANSMISSIONS[tx_id]["progress"] = progress
         
+        # Backend terminal log
+        print(f"[STEP] TX:{tx_id[:8]} -> {step_id.upper()} ({progress}%)")
+        
         # Check if an attack has been triggered during the loop
         is_intercepted = ACTIVE_TRANSMISSIONS[tx_id]["intercepted"]
         current_manipulation = ACTIVE_TRANSMISSIONS[tx_id]["type"] if is_intercepted else "none"
@@ -374,4 +381,7 @@ def handle_sender_message(payload):
 
 if __name__ == "__main__":
     push_log("info", "Q-SecCom backend boot sequence complete.", "system")
-    socketio.run(app, host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+    
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", 5000))
+    socketio.run(app, host=host, port=port, debug=False, use_reloader=False)
