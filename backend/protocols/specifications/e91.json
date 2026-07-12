@@ -1,0 +1,36 @@
+{
+  "id": "e91",
+  "name": "E91 Protocol",
+  "year": 1991,
+  "inventors": ["Artur Ekert"],
+  "security_model": "Entanglement-Based",
+  "basis_count": 3,
+  "state_count": 6,
+  "measurement_method": "entangled_pairs_bell_test",
+  "qber_threshold": 0.05,
+  "bell_inequality_threshold": 2.0,
+  "discard_policy": "non_correlated_basis_discard",
+  "default_key_length": 48,
+  "advantages": [
+    "Security guaranteed by laws of quantum mechanics (Bell inequality)",
+    "Detects eavesdropping via CHSH inequality — not just error rate",
+    "Device-independent variants possible",
+    "Strongest theoretical security guarantees among simulated protocols"
+  ],
+  "limitations": [
+    "Lowest key efficiency — requires entangled photon pairs",
+    "High communication overhead for Bell test classical post-processing",
+    "Sensitive to photon loss and decoherence",
+    "Most complex implementation"
+  ],
+  "supported_attacks": ["eavesdrop", "quantum-noise"],
+  "best_for": ["maximum security scenarios", "research environments", "long-distance QKD"],
+  "security_properties": {
+    "passive_attack_resistance": "High",
+    "noise_tolerance": "High",
+    "basis_complexity": "High",
+    "key_efficiency": "Low",
+    "educational_complexity": "High"
+  },
+  "protocol_note": "E91 uses entangled EPR pairs. Alice and Bob each measure one qubit from each pair along randomly chosen angles. Security is verified by checking the CHSH parameter S = E(a,b) - E(a,b') + E(a',b) + E(a',b'). Quantum mechanics predicts |S| ≤ 2√2 ≈ 2.83 for entangled pairs. Any eavesdropping breaks the entanglement, reducing |S| toward the classical bound of 2."
+}

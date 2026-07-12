@@ -13,6 +13,13 @@ from crypto.secure_channel import simulate_secure_transmission
 from quantum.bb84 import run_bb84_simulation
 from quantum.disturbance_engine import QDAE
 
+# ── Protocol Execution Framework ─────────────────────────────────────────────
+import protocols   # triggers autodiscovery + registration of all 4 modules
+from protocols.registry import ProtocolModuleRegistry
+from protocols.specifications import SpecificationLoader
+from analytics.metrics import SecurityPropertyTable
+from execution.engine import ExecutionEngine, ExecutionConfig
+
 
 BASE_DIR = Path(__file__).resolve().parent
 LOGS: list[dict] = []
@@ -369,6 +376,72 @@ def handle_sender_message(payload):
         push_log("warn", "[LIVE] Channel integrity compromised.", "rx")
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# Protocol Execution Framework — New Routes
+# All existing routes above are UNCHANGED and fully backward-compatible.
+# ═══════════════════════════════════════════════════════════════════════════
+
+@app.get("/api/protocols")
+def list_protocols():
+    """List all registered Protocol Execution Modules with their full specifications."""
+    return jsonify(ProtocolModuleRegistry.list_all())
+
+
+@app.get("/api/protocols/<protocol_id>")
+def get_protocol(protocol_id: str):
+    """Get the full specification for a single Protocol Execution Module."""
+    try:
+        spec = SpecificationLoader.load(protocol_id)
+        return jsonify(spec)
+    except FileNotFoundError:
+        return jsonify({"error": f"Protocol '{protocol_id}' not found."}), 404
+
+
+@app.get("/api/protocols/compare")
+def compare_protocols():
+    """Return the Security Property Table for all registered protocols."""
+    ids   = ProtocolModuleRegistry.list_ids()
+    table = SecurityPropertyTable.build(ids)
+    return jsonify(table)
+
+
+@app.route("/api/execute", methods=["POST", "OPTIONS"])
+def execute_protocol():
+    """Run a Protocol Execution Module through the full lifecycle."""
+    if request.method == "OPTIONS":
+        return jsonify({"status": "ok"}), 200
+
+    data = request.get_json() or {}
+    try:
+        config = ExecutionConfig(
+            protocol_id=data.get("protocol_id", "bb84"),
+            message=data.get("message", "Quantum secure pulse."),
+            attack=data.get("attack", "none"),
+            noise_level=float(data.get("noise_level", 0.0)),
+            key_length=int(data.get("key_length", 48)),
+            scenario_id=data.get("scenario_id", "clean"),
+            experiment_id=data.get("experiment_id", ""),
+        )
+        result = ExecutionEngine.run(config)
+        push_log(
+            "info",
+            f"[PEF] {config.protocol_id.upper()} executed — "
+            f"QBER: {result.metrics['qber']:.1%} | "
+            f"{'ABORTED' if result.aborted else 'SECURE'}",
+            "pef",
+        )
+        socketio.emit("protocol:complete", result.to_dict())
+        return jsonify(result.to_dict())
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
 if __name__ == "__main__":
     push_log("info", "Q-SecCom backend boot sequence complete.", "system")
-    socketio.run(app, host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+
+    import os
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", 5000))
+    socketio.run(app, host=host, port=port, debug=False, use_reloader=False)

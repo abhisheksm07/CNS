@@ -1,0 +1,34 @@
+{
+  "id": "sixstate",
+  "name": "Six-State Protocol",
+  "year": 1998,
+  "inventors": ["Huttner et al.", "Bechmann-Pasquinucci", "Gisin"],
+  "security_model": "Prepare and Measure",
+  "basis_count": 3,
+  "state_count": 6,
+  "measurement_method": "prepare_and_measure",
+  "qber_threshold": 0.167,
+  "discard_policy": "matching_basis_only",
+  "default_key_length": 48,
+  "advantages": [
+    "Higher QBER detection threshold than BB84 (16.7% vs 11%)",
+    "Better eavesdropping sensitivity due to third measurement basis",
+    "Superior performance under high noise environments",
+    "More robust against intercept-resend attacks"
+  ],
+  "limitations": [
+    "Lower key efficiency: only 1 in 3 rounds produce usable key bits (vs 1 in 2 for BB84)",
+    "Requires three-basis measurement capability",
+    "Higher communication overhead for basis reconciliation"
+  ],
+  "supported_attacks": ["eavesdrop", "quantum-noise"],
+  "best_for": ["high-noise channels", "adversarial environments", "maximum disturbance sensitivity"],
+  "security_properties": {
+    "passive_attack_resistance": "High",
+    "noise_tolerance": "High",
+    "basis_complexity": "High",
+    "key_efficiency": "Low",
+    "educational_complexity": "Medium"
+  },
+  "protocol_note": "Six-State extends BB84 by adding a third measurement basis — the circular basis {|L⟩, |R⟩} — alongside the rectilinear {|0⟩,|1⟩} and diagonal {|+⟩,|-⟩} bases. This makes it harder for an eavesdropper to remain undetected. The tradeoff is a 33% key efficiency (only matching-basis rounds kept), compared to BB84's ~50%."
+}

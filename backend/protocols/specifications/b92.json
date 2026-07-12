@@ -1,0 +1,33 @@
+{
+  "id": "b92",
+  "name": "B92 Protocol",
+  "year": 1992,
+  "inventors": ["Charles H. Bennett"],
+  "security_model": "Prepare and Measure",
+  "basis_count": 1,
+  "state_count": 2,
+  "measurement_method": "non_orthogonal_states",
+  "qber_threshold": 0.11,
+  "discard_policy": "inconclusive_measurement_discard",
+  "default_key_length": 48,
+  "advantages": [
+    "Simpler than BB84 — uses only two non-orthogonal states",
+    "Requires fewer optical components (single polarization basis)",
+    "Higher raw key efficiency on clean channels"
+  ],
+  "limitations": [
+    "More sensitive to channel noise than BB84",
+    "Lower attack detection reliability under high noise",
+    "Inconclusive measurements reduce effective key rate significantly"
+  ],
+  "supported_attacks": ["eavesdrop", "quantum-noise"],
+  "best_for": ["clean channels", "hardware-constrained environments", "efficiency-critical deployments"],
+  "security_properties": {
+    "passive_attack_resistance": "Medium",
+    "noise_tolerance": "Low",
+    "basis_complexity": "Low",
+    "key_efficiency": "High",
+    "educational_complexity": "Medium"
+  },
+  "protocol_note": "B92 encodes bit 0 as |0⟩ and bit 1 as |+⟩ (diagonal). Because these states are non-orthogonal, Bob cannot always distinguish them unambiguously. Inconclusive measurements are discarded, reducing the raw key rate but simplifying the photon source requirements."
+}
