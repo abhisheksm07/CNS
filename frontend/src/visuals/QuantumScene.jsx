@@ -606,7 +606,85 @@ function ExecutionCore({ active, activeNodeIdx, protocolId }) {
   );
 }
 
+// ────────── DYNAMIC PROTOCOL SIGNATURES ───────────
+
+function ProtocolSignatureVisualizer({ protocolId, activeNodeIdx }) {
+  const groupRef = useRef();
+  useFrame(({ clock }) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.z = clock.getElapsedTime() * 0.65;
+    }
+  });
+
+  if (activeNodeIdx !== 3) return null;
+
+  return (
+    <group ref={groupRef} position={[0, 0.02, 0.12]}>
+      {protocolId === "bb84" && (
+        <group scale={0.42}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.52, 0.012, 8, 48]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.2} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, Math.PI / 4, 0]}>
+            <torusGeometry args={[0.52, 0.012, 8, 48]} />
+            <meshStandardMaterial color={COLORS.noise} emissive={COLORS.noise} emissiveIntensity={1.2} />
+          </mesh>
+        </group>
+      )}
+
+      {protocolId === "b92" && (
+        <group scale={0.42}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.42, 0.52, 32, 1, 0, Math.PI]} />
+            <meshStandardMaterial color={COLORS.completed} emissive={COLORS.completed} emissiveIntensity={1.5} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <ringGeometry args={[0.42, 0.52, 32, 1, Math.PI, Math.PI]} />
+            <meshStandardMaterial color={COLORS.inactive} transparent opacity={0.35} side={THREE.DoubleSide} />
+          </mesh>
+        </group>
+      )}
+
+      {protocolId === "e91" && (
+        <group scale={0.42}>
+          <mesh position={[-0.32, 0, 0]}>
+            <sphereGeometry args={[0.07, 16, 16]} />
+            <meshStandardMaterial color={COLORS.active} emissive={COLORS.active} emissiveIntensity={2} />
+          </mesh>
+          <mesh position={[0.32, 0, 0]}>
+            <sphereGeometry args={[0.07, 16, 16]} />
+            <meshStandardMaterial color={COLORS.active} emissive={COLORS.active} emissiveIntensity={2} />
+          </mesh>
+          <mesh rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.64, 8]} />
+            <meshStandardMaterial color={COLORS.active} emissive={COLORS.active} emissiveIntensity={3} />
+          </mesh>
+        </group>
+      )}
+
+      {protocolId === "sixstate" && (
+        <group scale={0.42}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.52, 0.01, 8, 48]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, Math.PI / 4, 0]}>
+            <torusGeometry args={[0.52, 0.01, 8, 48]} />
+            <meshStandardMaterial color={COLORS.noise} emissive={COLORS.noise} />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, -Math.PI / 4, 0]}>
+            <torusGeometry args={[0.52, 0.01, 8, 48]} />
+            <meshStandardMaterial color="#10b981" emissive="#10b981" />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
 // ────────── MAIN QUANTUMSCENE REDESIGN ───────────────────────────────────────
+
 
 export default function QuantumScene({
   activeStepId = "compose",
