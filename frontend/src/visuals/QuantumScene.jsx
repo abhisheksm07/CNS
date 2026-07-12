@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useCallback } from "react";
+import React, { useMemo, useState, useEffect, useCallback, useRef } from "react";
 import { SIMULATION_STEPS } from "../simulation/simulationSteps.js";
 
 // Color definitions for nodes and visual markers
@@ -28,6 +28,16 @@ function getActiveNodeIndex(activeStepId) {
   return PEG_NODES.findIndex((node) => stepIdx >= node.stepRange[0] && stepIdx <= node.stepRange[1]);
 }
 
+function getPacketColor(activeNodeIdx) {
+  if (activeNodeIdx === 0) return "#3b82f6"; // Blue (Execution signal)
+  if (activeNodeIdx === 1) return COLORS.active; // Cyan (Key bits)
+  if (activeNodeIdx === 2) return "#a78bfa"; // Violet (Encoded states)
+  if (activeNodeIdx === 3) return "#a78bfa"; // Violet (Qubits transmission)
+  if (activeNodeIdx === 4) return "#a78bfa"; // Violet (Measured qubits)
+  if (activeNodeIdx === 5) return "#10b981"; // Green (Metrics telemetry)
+  return "#f59e0b"; // Gold/Orange (Final release / AES ciphertext payload)
+}
+
 export default function QuantumScene({
   activeStepId = "compose",
   progress = 0,
@@ -39,13 +49,31 @@ export default function QuantumScene({
   finalized = false,
   onStepClick
 }) {
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const [entropySeed, setEntropySeed] = useState(99.8);
   const [binaryStreamText, setBinaryStreamText] = useState("101101");
+  const scrollContainerRef = useRef(null);
 
   const activeNodeIdx = getActiveNodeIndex(activeStepId);
   const activeNode = PEG_NODES[activeNodeIdx] || PEG_NODES[0];
   const protocolId = result?.metrics?.mode || "bb84";
+
+  // Auto-scroll the viewport container to center focus on the active executing module
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      const container = scrollContainerRef.current;
+      const activeCard = container.querySelector(`[data-node-index="${activeNodeIdx}"]`);
+      if (activeCard) {
+        const containerWidth = container.clientWidth;
+        const cardOffsetLeft = activeCard.offsetLeft;
+        const cardWidth = activeCard.clientWidth;
+        
+        container.scrollTo({
+          left: cardOffsetLeft - (containerWidth / 2) + (cardWidth / 2),
+          behavior: "smooth"
+        });
+      }
+    }
+  }, [activeNodeIdx]);
 
   // Simulate active entropy seed and raw bit streaming fluctuation
   useEffect(() => {
@@ -67,10 +95,6 @@ export default function QuantumScene({
       key_generation_rate: typeof m.key_generation_rate === "number" ? m.key_generation_rate : (typeof m.keyRate === "number" ? m.keyRate : 0.45)
     };
   }, [result]);
-
-  const toggleFullscreen = useCallback(() => {
-    setIsFullscreen((prev) => !prev);
-  }, []);
 
   // Diagnostics metadata generation based on active module
   const diagnosticsData = useMemo(() => {
@@ -180,9 +204,7 @@ export default function QuantumScene({
   }, [activeNode.id, protocolId, entropySeed, manipulation, displayedMetrics, result]);
 
   return (
-    <div className={`rounded-xl border border-white/10 bg-[#060814] flex flex-col relative overflow-hidden transition-all duration-300 ${
-      isFullscreen ? "fixed inset-0 z-50 h-screen w-screen" : "h-[68vh] w-full min-h-[620px]"
-    }`}>
+    <div className="rounded-xl border border-white/10 bg-[#060814] flex flex-col relative overflow-hidden transition-all duration-300 h-[68vh] w-full min-h-[620px]">
       
       {/* 📋 Modern Header Bar */}
       <div className="flex flex-wrap items-center justify-between border-b border-white/5 bg-slate-950/80 px-4 py-2 text-[9px] gap-2">
@@ -209,30 +231,17 @@ export default function QuantumScene({
         </div>
       </div>
 
-      {/* 2D Flow Map Viewport - Taller flow scene layout */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black border-b border-white/5 min-h-[320px]">
+      {/* 2D Flow Map Viewport - Taller flow scene layout with scroll reference */}
+      <div 
+        ref={scrollContainerRef}
+        className="flex-1 flex items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black border-b border-white/5 min-h-[320px] scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent"
+      >
         
         {/* Background Grid Accent */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293708_1px,transparent_1px),linear-gradient(to_bottom,#1f293708_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
 
-        {/* Fullscreen Button */}
-        <button
-          onClick={toggleFullscreen}
-          className="absolute right-4 top-4 grid h-8 w-8 place-items-center rounded border border-white/10 bg-black/50 text-cyan-400 backdrop-blur-sm transition hover:border-cyan-400 hover:bg-cyan-400/10 z-10"
-        >
-          {isFullscreen ? (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 9L4 4m0 0h5m-5 0v5M15 9l5-5m0 0h-5m5 0v5M9 15l-5 5m0 0h5m-5 0v-5M15 15l5 5m0 0h-5m5 0v-5" />
-            </svg>
-          ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5M20 8V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5M20 16v4m0 0h-4m4 0l-5-5" />
-            </svg>
-          )}
-        </button>
-
-        {/* [2D FLOW MAP LAYOUT] - Richer, Larger Cards */}
-        <div className="flex items-center justify-between w-full max-w-6xl gap-2 mt-4 z-10">
+        {/* [2D FLOW MAP LAYOUT] - Enlarged Cards (w-152 h-300) */}
+        <div className="flex items-center justify-between w-full max-w-7xl gap-4 mt-2 z-10 px-10">
           {PEG_NODES.map((node, index) => {
             const isActive = index === activeNodeIdx;
             const isCompleted = index < activeNodeIdx;
@@ -240,16 +249,24 @@ export default function QuantumScene({
 
             return (
               <React.Fragment key={node.id}>
-                {/* 📦 Module Card - Increased dimensions to w-140 h-265 */}
+                {/* 📦 Module Card - Increased dimensions to w-[152px] h-[300px] */}
                 <div 
-                  className={`w-[140px] min-w-[140px] h-[265px] rounded-xl border p-3 flex flex-col justify-between transition-all duration-300 relative ${
+                  data-node-index={index}
+                  className={`w-[152px] min-w-[152px] h-[300px] rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-500 relative ${
                     isActive
-                      ? "border-cyan-400 bg-slate-900/90 shadow-[0_0_20px_rgba(47,252,255,0.25)] scale-[1.03]"
+                      ? "border-cyan-400 border-2 bg-slate-900/95 shadow-[0_0_30px_rgba(47,252,255,0.45)] scale-[1.06] z-10"
                       : isCompleted
                       ? "border-emerald-500/40 bg-slate-950/70"
                       : "border-slate-800 bg-slate-950/20 opacity-55"
                   }`}
                 >
+                  {/* Blinking ACTIVE Processing Tag Badge at top */}
+                  {isActive && (
+                    <span className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 bg-cyan-500 text-black text-[7.5px] font-black uppercase px-2 py-0.5 rounded-full shadow-[0_0_8px_#2ffcff] animate-pulse whitespace-nowrap">
+                      PROCESSING
+                    </span>
+                  )}
+
                   {/* Glowing header bar */}
                   <div className={`absolute top-0 left-4 right-4 h-[2px] rounded-full ${
                     isActive ? "bg-cyan-400 shadow-[0_0_8px_#2ffcff]" : isCompleted ? "bg-emerald-400" : "bg-slate-800"
@@ -263,12 +280,12 @@ export default function QuantumScene({
                     }`}>{node.label}</span>
                   </div>
 
-                  {/* 📊 LCD Inset Content Panel - Height expanded to min-h-[142px] */}
-                  <div className="flex-1 bg-black/80 rounded-lg p-2.5 my-3 flex flex-col justify-center border border-white/5 relative overflow-hidden min-h-[142px]">
+                  {/* 📊 LCD Inset Content Panel - Expanded min-height for taller card */}
+                  <div className="flex-1 bg-black/80 rounded-lg p-2.5 my-3.5 flex flex-col justify-center border border-white/5 relative overflow-hidden min-h-[162px]">
                     
                     {/* M-01 Content */}
                     {node.id === "init" && (
-                      <div className="text-[9px] font-mono space-y-1.5 text-white">
+                      <div className="text-[9px] font-mono space-y-2 text-white">
                         <div className="flex justify-between text-cyan-400 border-b border-white/5 pb-1 font-bold">
                           <span>SPEC:</span> <span>{protocolId.toUpperCase()}</span>
                         </div>
@@ -284,15 +301,15 @@ export default function QuantumScene({
                     {/* M-02 Content */}
                     {node.id === "key" && (
                       <div className="flex flex-col items-center justify-center space-y-2 text-white">
-                        <div className="relative w-9 h-9 rounded-full border border-cyan-500/20 flex items-center justify-center">
+                        <div className="relative w-10 h-10 rounded-full border border-cyan-500/20 flex items-center justify-center">
                           <div className={`absolute inset-0 rounded-full border border-dashed border-cyan-400 ${isActive ? "animate-spin" : ""}`} />
                           <span className="text-[8px] font-mono font-bold text-cyan-400">
                             {isActive ? `${entropySeed.toFixed(1)}%` : "99.8%"}
                           </span>
                         </div>
-                        <div className="text-center">
-                          <span className="text-[7px] text-slate-400 uppercase tracking-wider block">Raw Bits</span>
-                          <span className="text-[8px] font-mono text-cyan-300 tracking-wider">
+                        <div className="text-center w-full">
+                          <span className="text-[7.5px] text-slate-400 uppercase tracking-wider block border-t border-white/5 pt-1 mt-1">Raw Bits</span>
+                          <span className="text-[8px] font-mono text-cyan-300 tracking-widest block truncate mt-0.5">
                             {isActive ? binaryStreamText : "101101"}
                           </span>
                         </div>
@@ -302,23 +319,23 @@ export default function QuantumScene({
                     {/* M-03 Content */}
                     {node.id === "encode" && (
                       <div className="flex flex-col items-center justify-center space-y-2.5 text-white">
-                        <div className="relative w-9 h-9 rounded-full border border-slate-800 flex items-center justify-center bg-slate-950/40">
-                          <svg className={`w-6.5 h-6.5 text-violet-400 ${isActive ? "animate-pulse" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                        <div className="relative w-10 h-10 rounded-full border border-slate-800 flex items-center justify-center bg-slate-950/40">
+                          <svg className={`w-7 h-7 text-violet-400 ${isActive ? "animate-pulse" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                             <line x1="12" y1="4" x2="12" y2="20" />
                             <line x1="4" y1="12" x2="20" y2="12" />
                             <line x1="6.34" y1="6.34" x2="17.66" y2="17.66" />
                           </svg>
                         </div>
-                        <div className="text-center font-mono text-[7.5px] text-violet-300">
+                        <div className="text-center font-mono text-[7.5px] text-violet-300 w-full border-t border-white/5 pt-1">
                           <div>BASIS: {isActive ? "×" : "+"}</div>
-                          <div>STATE: {isActive ? "|135°⟩" : "|90°⟩"}</div>
+                          <div className="mt-0.5 text-slate-400">STATE: {isActive ? "|135°⟩" : "|90°⟩"}</div>
                         </div>
                       </div>
                     )}
 
                     {/* M-04 Content */}
                     {node.id === "channel" && (
-                      <div className="flex flex-col items-center justify-center space-y-1.5 text-white w-full">
+                      <div className="flex flex-col items-center justify-center space-y-2 text-white w-full">
                         <div className={`w-full h-8 rounded border border-white/5 bg-slate-950/95 relative overflow-hidden flex items-center justify-around ${
                           manipulation !== "none" && isActive ? "border-rose-500/40" : ""
                         }`}>
@@ -332,7 +349,7 @@ export default function QuantumScene({
                             <div className="absolute inset-y-0 right-4 w-1.5 bg-rose-500 shadow-[0_0_8px_#ff315e]" title="Eve Interceptor" />
                           )}
                         </div>
-                        <div className="text-center font-mono text-[7px] text-slate-400 w-full">
+                        <div className="text-center font-mono text-[7px] text-slate-400 w-full border-t border-white/5 pt-1.5">
                           <div className={`truncate uppercase font-bold ${manipulation !== "none" && isActive ? "text-rose-400" : "text-slate-300"}`}>
                             {manipulation === "none" ? "Quantum Fiber" : manipulation}
                           </div>
@@ -343,10 +360,10 @@ export default function QuantumScene({
 
                     {/* M-05 Content */}
                     {node.id === "verify" && (
-                      <div className="text-[7.5px] font-mono space-y-1 text-white">
-                        <div className="flex justify-between border-b border-white/5 pb-0.5">
+                      <div className="text-[7.5px] font-mono space-y-1.5 text-white">
+                        <div className="flex justify-between border-b border-white/5 pb-1">
                           <span>Sift Check:</span>
-                          <span className="text-emerald-400 font-bold">✓ ✗ ✓ ✗</span>
+                          <span className="text-emerald-400 font-bold font-sans">✓ ✗ ✓ ✗</span>
                         </div>
                         <div className="flex justify-between mt-1"><span>Alice bases:</span> <span className="text-cyan-400 font-bold">+ × + ×</span></div>
                         <div className="flex justify-between"><span>Bob bases:</span> <span className="text-cyan-400 font-bold">+ + × ×</span></div>
@@ -358,7 +375,7 @@ export default function QuantumScene({
 
                     {/* M-06 Content */}
                     {node.id === "analyze" && (
-                      <div className="space-y-1.5 w-full text-[7.5px] font-mono text-white">
+                      <div className="space-y-2 w-full text-[7.5px] font-mono text-white">
                         <div>
                           <div className="flex justify-between text-[7px] text-slate-400"><span>QBER</span> <span className="text-rose-400 font-bold">{isActive || isCompleted ? `${(displayedMetrics.qber * 100).toFixed(0)}%` : "0%"}</span></div>
                           <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
@@ -383,7 +400,7 @@ export default function QuantumScene({
                     {/* M-07 Content */}
                     {node.id === "result" && (
                       <div className="flex flex-col items-center justify-center space-y-2 text-white">
-                        <div className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
+                        <div className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all ${
                           finalized 
                             ? (result?.metrics?.secure ? "border-emerald-500 bg-emerald-950/30 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.2)]" : "border-rose-500 bg-rose-950/30 text-rose-400 shadow-[0_0_8px_rgba(239,68,68,0.2)]") 
                             : "border-slate-800 text-slate-600"
@@ -398,14 +415,14 @@ export default function QuantumScene({
                             </svg>
                           )}
                         </div>
-                        <div className="text-center font-mono text-[7px]">
+                        <div className="text-center font-mono text-[7px] w-full border-t border-white/5 pt-1">
                           <span className={`uppercase font-bold block ${
                             finalized ? (result?.metrics?.secure ? "text-emerald-400" : "text-rose-400") : "text-slate-500"
                           }`}>
-                            {finalized ? (result?.metrics?.secure ? "Key Released" : "Aborted") : "Secure Session"}
+                            {finalized ? (result?.metrics?.secure ? "Released" : "Aborted") : "Secure Session"}
                           </span>
                           {finalized && result?.metrics?.secure && (
-                            <span className="text-[6px] text-slate-400">HASH: 0x9A3B...</span>
+                            <span className="text-[6px] text-slate-400 truncate block mt-0.5">HASH: 0x9A3B</span>
                           )}
                         </div>
                       </div>
