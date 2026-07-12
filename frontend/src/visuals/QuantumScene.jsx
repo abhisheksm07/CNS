@@ -197,7 +197,7 @@ function ProcessingCard({ label, x, y, active, completed, children }) {
       </group>
 
       {/* Module Title label */}
-      <Text position={[0, -0.32, 0.03]} fontSize={0.072} color={active ? "#ffffff" : "#64748b"} font="monospace">
+      <Text position={[0, -0.32, 0.03]} fontSize={0.072} color={active ? "#ffffff" : "#64748b"}>
         {label}
       </Text>
     </group>
@@ -438,7 +438,7 @@ function ExecutionCore({ active }) {
         <torusGeometry args={[0.26, 0.01, 8, 32]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 1.8 : 0.1} />
       </mesh>
-      <Text position={[0, 0.38, 0.05]} fontSize={0.11} color="#ffffff" font="monospace">
+      <Text position={[0, 0.38, 0.05]} fontSize={0.11} color="#ffffff">
         EXECUTION CORE
       </Text>
     </group>
