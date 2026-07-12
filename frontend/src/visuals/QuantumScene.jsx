@@ -74,22 +74,36 @@ export default function QuantumScene({
       isFullscreen ? "fixed inset-0 z-50 h-screen w-screen" : "h-[48vh] w-full min-h-[420px]"
     }`}>
       
+      {/* 📋 Modern Header Bar (aligned to avoid absolute badge at top-left) */}
+      <div className="flex flex-wrap items-center justify-between border-b border-white/5 bg-slate-950/80 px-4 py-2 text-[9px] gap-2">
+        {/* Left spacer to clear the parent's absolute badge (usually left-4 top-4) */}
+        <div className="w-36 h-6 flex-shrink-0" />
+
+        {/* Experiment Parameters details */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-400 font-mono">
+          <div>
+            <span>EXPID:</span> <span className="text-white ml-1 font-bold">{result?.experiment_id?.substring(0, 8) || "EXP-PEF"}</span>
+          </div>
+          <div>
+            <span>PROT:</span> <span className="text-cyan-400 font-bold ml-1 uppercase">{protocolId}</span>
+          </div>
+          <div>
+            <span>ACTIVE:</span> <span className="text-white font-bold ml-1">{activeNode.label}</span>
+          </div>
+        </div>
+
+        {/* Right side indicator */}
+        <div className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[8px] text-slate-500">
+          <div className={`w-1.5 h-1.5 rounded-full ${isIdle ? "bg-slate-600" : "bg-cyan-400 animate-ping"}`} />
+          <span>{isIdle ? "STANDBY" : "EXECUTING"}</span>
+        </div>
+      </div>
+
       {/* 2D Flow Map Viewport */}
       <div className="flex-1 flex flex-col justify-center items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black">
         
         {/* Background Grid Accent */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293708_1px,transparent_1px),linear-gradient(to_bottom,#1f293708_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
-
-        {/* 📋 Experiment HUD Overlay */}
-        <div className="absolute top-4 left-4 p-3 border border-white/10 rounded-lg bg-black/75 backdrop-blur-md max-w-xs text-[10px] space-y-1 z-10 pointer-events-none">
-          <p className="font-bold text-white uppercase tracking-wider text-[9px] text-cyan-400">Experiment HUD</p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5 text-slate-400">
-            <span>Experiment:</span> <span className="text-white font-mono">{result?.experiment_id?.substring(0, 8) || "EXP-PEF"}</span>
-            <span>Protocol Module:</span> <span className="text-cyan-400 uppercase font-mono">{protocolId}</span>
-            <span>Interception:</span> <span className="text-white capitalize">{activeStepId === "intercept" ? "manipulation" : "none"}</span>
-            <span>Active Module:</span> <span className="text-white font-semibold">{activeNode.label}</span>
-          </div>
-        </div>
 
         {/* Fullscreen Button */}
         <button
