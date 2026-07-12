@@ -12,18 +12,18 @@ const COLORS = {
   noise: "#c084fc",        // Light purple for noise
   eavesdrop: "#ff315e",    // Hot pink for eavesdropping
   crc: "#ffd166",          // Yellow for CRC tampering
-  trace: "#1e293b",        // Dark circuit trace color
+  trace: "#111827",        // Dark motherboard trace color
 };
 
 // Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes on the 3D motherboard
 const PEG_NODES = [
-  { id: "init", label: "Init Specs", x: -2.6, y: 1.2, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
-  { id: "key", label: "Key Gen", x: -2.6, y: 0.0, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
-  { id: "encode", label: "Encoding", x: -2.6, y: -1.2, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
-  { id: "channel", label: "Channel Node", x: 0.0, y: 0.0, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
-  { id: "verify", label: "Verification", x: 2.6, y: -1.2, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
-  { id: "analyze", label: "QDAE Analysis", x: 2.6, y: 0.0, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
-  { id: "result", label: "Deliver Result", x: 2.6, y: 1.2, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
+  { id: "init", label: "M-01: Init Specs", x: -2.6, y: 1.2, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
+  { id: "key", label: "M-02: Key Gen", x: -2.6, y: 0.0, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
+  { id: "encode", label: "M-03: Encoding", x: -2.6, y: -1.2, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
+  { id: "channel", label: "M-04: Q-Channel", x: 0.0, y: 0.0, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
+  { id: "verify", label: "M-05: Verification", x: 2.6, y: -1.2, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
+  { id: "analyze", label: "M-06: QDAE Analysis", x: 2.6, y: 0.0, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
+  { id: "result", label: "M-07: Deliver Key", x: 2.6, y: 1.2, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
 ];
 
 function getActiveNodeIndex(activeStepId) {
@@ -32,21 +32,31 @@ function getActiveNodeIndex(activeStepId) {
   return PEG_NODES.findIndex((node) => stepIdx >= node.stepRange[0] && stepIdx <= node.stepRange[1]);
 }
 
+function getPacketColor(activeNodeIdx) {
+  if (activeNodeIdx === 0) return "#3b82f6"; // Blue (Execution signal)
+  if (activeNodeIdx === 1) return COLORS.active; // Cyan (Key bits)
+  if (activeNodeIdx === 2) return "#a78bfa"; // Violet (Encoded states)
+  if (activeNodeIdx === 3) return "#a78bfa"; // Violet (Qubits transmission)
+  if (activeNodeIdx === 4) return "#a78bfa"; // Violet (Measured qubits)
+  if (activeNodeIdx === 5) return "#10b981"; // Green (Metrics telemetry)
+  return "#f59e0b"; // Gold/Orange (Final release / AES ciphertext payload)
+}
+
 // ────────── 3D CIRCUIT MOTHERBOARD COMPONENTS ─────────────────────────────────
 
 function CircuitBoard() {
   return (
-    <group position={[0, 0, -0.22]}>
+    <group position={[0, 0, -0.25]}>
       {/* Motherboard physical slab */}
       <mesh>
-        <boxGeometry args={[7.4, 4.2, 0.05]} />
-        <meshStandardMaterial color="#050814" roughness={0.7} metalness={0.7} />
+        <boxGeometry args={[7.6, 4.4, 0.05]} />
+        <meshStandardMaterial color="#04060f" roughness={0.7} metalness={0.7} />
       </mesh>
       
       {/* Decorative gold circuitry grid lines */}
       <mesh position={[0, 0, 0.026]}>
-        <boxGeometry args={[7.2, 4.0, 0.005]} />
-        <meshStandardMaterial color="#b59410" wireframe transparent opacity={0.08} />
+        <boxGeometry args={[7.4, 4.2, 0.005]} />
+        <meshStandardMaterial color="#b59410" wireframe transparent opacity={0.06} />
       </mesh>
     </group>
   );
@@ -69,7 +79,7 @@ function CircuitTraces({ activeNodeIdx }) {
     <group position={[0, 0, -0.16]}>
       {traces.map((t, idx) => {
         const isActive = activeNodeIdx >= t.activeIdx;
-        const color = isActive ? COLORS.active : COLORS.trace;
+        const color = isActive ? getPacketColor(t.activeIdx) : COLORS.trace;
         
         const dx = t.end[0] - t.start[0];
         const dy = t.end[1] - t.start[1];
@@ -81,11 +91,11 @@ function CircuitTraces({ activeNodeIdx }) {
         return (
           <group key={idx} position={[cx, cy, 0]} rotation={[0, 0, angle]}>
             <mesh>
-              <cylinderGeometry args={[0.01, 0.01, dist, 8]} />
+              <cylinderGeometry args={[0.012, 0.012, dist, 8]} />
               <meshStandardMaterial
                 color={color}
                 emissive={color}
-                emissiveIntensity={isActive ? 2.5 : 0.1}
+                emissiveIntensity={isActive ? 2.5 : 0.05}
               />
             </mesh>
           </group>
@@ -95,7 +105,7 @@ function CircuitTraces({ activeNodeIdx }) {
   );
 }
 
-// ────────── FLOWING DATA trace PACKET ───────────
+// ────────── FLOWING DATA TRACE PACKET ───────────
 
 function DataTracePacket({ activeNodeIdx, progress, isIdle }) {
   const packetRef = useRef();
@@ -111,7 +121,8 @@ function DataTracePacket({ activeNodeIdx, progress, isIdle }) {
     const p = progress / 100;
 
     if (activeNodeIdx === 0) {
-      startX = -2.6; startY = 1.2;
+      // Flow: Execution Core -> Init Specs
+      startX = 0.0; startY = 1.35;
       endX = -2.6; endY = 1.2;
     } else if (activeNodeIdx === 1) {
       startX = -2.6; startY = 1.2;
@@ -152,15 +163,17 @@ function DataTracePacket({ activeNodeIdx, progress, isIdle }) {
     packetRef.current.position.set(currentX, currentY, 0.05);
   });
 
+  const packetColor = getPacketColor(activeNodeIdx);
+
   return (
     <mesh ref={packetRef} position={[-999, -999, 0.05]}>
-      <sphereGeometry args={[0.06, 16, 16]} />
-      <meshStandardMaterial color={COLORS.active} emissive={COLORS.active} emissiveIntensity={3.0} />
+      <sphereGeometry args={[0.07, 16, 16]} />
+      <meshStandardMaterial color={packetColor} emissive={packetColor} emissiveIntensity={3.5} />
     </mesh>
   );
 }
 
-// ────────── HOLOGRAPHIC PROCESSING MODULE CARD ─────────────────────────────────
+// ────────── HOLOGRAPHIC MODULE CONTAINER CARD ─────────────────────────────────
 
 function ProcessingCard({ label, x, y, active, completed, children }) {
   const borderRef = useRef();
@@ -179,268 +192,93 @@ function ProcessingCard({ label, x, y, active, completed, children }) {
 
   return (
     <group position={[x, y, 0]}>
-      {/* Translucent physical card base */}
+      {/* Translucent background */}
       <mesh>
-        <planeGeometry args={[0.96, 0.86]} />
-        <meshStandardMaterial color="#080e22" transparent opacity={0.78} roughness={0.4} metalness={0.8} />
+        <planeGeometry args={[1.06, 0.94]} />
+        <meshStandardMaterial color="#060c1d" transparent opacity={0.82} roughness={0.3} metalness={0.9} />
       </mesh>
 
-      {/* Wireframe border outline */}
+      {/* Outer borders */}
       <mesh ref={borderRef}>
-        <planeGeometry args={[0.96, 0.86]} />
-        <meshStandardMaterial color={borderColor} emissive={borderColor} emissiveIntensity={0.5} wireframe />
+        <planeGeometry args={[1.06, 0.94]} />
+        <meshStandardMaterial color={borderColor} emissive={borderColor} emissiveIntensity={0.4} wireframe />
       </mesh>
 
-      {/* Embedded visuals */}
-      <group position={[0, 0.1, 0]}>
+      {/* Card Content slots */}
+      <group position={[0, 0.12, 0]}>
         {children}
       </group>
 
       {/* Module Title label */}
-      <Text position={[0, -0.32, 0.03]} fontSize={0.072} color={active ? "#ffffff" : "#64748b"}>
+      <Text position={[0, -0.36, 0.03]} fontSize={0.068} color={active ? "#ffffff" : "#475569"}>
         {label}
       </Text>
     </group>
   );
 }
 
-// ────────── MODULE SUB-VISUALIZERS ───────────────────────────────────────────
+// ────────── SUB-MODULE PROCESSING DESIGNS ────────────────────────────────────
 
-function SpecMatrix({ active }) {
-  const groupRef = useRef();
-  useFrame(({ clock }) => {
-    if (groupRef.current && active) {
-      groupRef.current.rotation.y = clock.getElapsedTime() * 0.5;
-    }
-  });
-  return (
-    <group ref={groupRef}>
-      <mesh>
-        <planeGeometry args={[0.28, 0.28]} />
-        <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} wireframe transparent opacity={0.25} />
-      </mesh>
-      {active && (
-        <Sparkles count={8} scale={[0.25, 0.25, 0.25]} size={1.2} speed={0.4} color={COLORS.active} />
-      )}
-    </group>
-  );
-}
+function SpecMatrix({ active, protocolId }) {
+  const qberLimit = protocolId === "sixstate" ? "16.7%" : protocolId === "b92" ? "25%" : "11.0%";
+  const basisCount = protocolId === "sixstate" ? "3" : protocolId === "b92" ? "1" : "2";
 
-function BinaryStream() {
-  const charRef = useRef();
-  useFrame(({ clock }) => {
-    if (charRef.current) {
-      const t = clock.getElapsedTime();
-      charRef.current.position.y = 0.18 - ((t * 0.35) % 0.35);
-      charRef.current.text = Math.sin(t * 8) > 0 ? "1" : "0";
-    }
-  });
-  return (
-    <group>
-      <Text position={[-0.12, 0.08, 0.02]} fontSize={0.065} color="#334155">01</Text>
-      <Text position={[0.12, -0.08, 0.02]} fontSize={0.065} color="#334155">10</Text>
-      <Text ref={charRef} position={[0, 0, 0.02]} fontSize={0.11} color={COLORS.active} />
-    </group>
-  );
-}
-
-function PolarizationPlate({ active }) {
-  const meshRef = useRef();
-  useFrame(({ clock }) => {
-    if (meshRef.current && active) {
-      meshRef.current.rotation.z = clock.getElapsedTime() * 1.5;
-    }
-  });
-  return (
-    <group>
-      <mesh ref={meshRef}>
-        <torusGeometry args={[0.15, 0.008, 8, 32]} />
-        <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} emissive={active ? COLORS.active : "#000000"} emissiveIntensity={1.5} />
-        <mesh rotation={[0, 0, Math.PI / 4]}>
-          <boxGeometry args={[0.28, 0.006, 0.006]} />
-          <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} />
-        </mesh>
-        <mesh rotation={[0, 0, -Math.PI / 4]}>
-          <boxGeometry args={[0.28, 0.006, 0.006]} />
-          <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} />
-        </mesh>
-      </mesh>
-    </group>
-  );
-}
-
-function ChannelCore({ manipulation, active }) {
-  const glowRef = useRef();
-  useFrame(({ clock }) => {
-    if (glowRef.current) {
-      glowRef.current.scale.setScalar(1 + Math.sin(clock.getElapsedTime() * 5) * 0.08);
-    }
-  });
-
-  const color = !active ? COLORS.inactive : manipulation === "eavesdrop" ? COLORS.eavesdrop : manipulation === "crc-tamper" ? COLORS.crc : manipulation === "quantum-noise" ? COLORS.noise : COLORS.active;
-
-  return (
-    <group>
-      {manipulation === "none" ? (
-        <mesh ref={glowRef}>
-          <sphereGeometry args={[0.12, 16, 16]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 2.5 : 0.2} transparent opacity={active ? 0.8 : 0.3} />
-        </mesh>
-      ) : (
-        <group>
-          {manipulation === "eavesdrop" && (
-            <group>
-              <mesh ref={glowRef}>
-                <sphereGeometry args={[0.13, 16, 16]} />
-                <meshStandardMaterial color={COLORS.eavesdrop} emissive={COLORS.eavesdrop} emissiveIntensity={2.5} />
-              </mesh>
-              <mesh>
-                <torusGeometry args={[0.18, 0.008, 8, 24]} />
-                <meshStandardMaterial color={COLORS.eavesdrop} emissive={COLORS.eavesdrop} />
-              </mesh>
-            </group>
-          )}
-          {manipulation === "quantum-noise" && (
-            <group ref={glowRef}>
-              <icosahedronGeometry args={[0.11, 1]} />
-              <meshStandardMaterial color={COLORS.noise} emissive={COLORS.noise} emissiveIntensity={2.2} wireframe />
-            </group>
-          )}
-          {manipulation === "crc-tamper" && (
-            <group ref={glowRef}>
-              <octahedronGeometry args={[0.12, 0]} />
-              <meshStandardMaterial color={COLORS.crc} emissive={COLORS.crc} emissiveIntensity={2.2} />
-            </group>
-          )}
-        </group>
-      )}
-    </group>
-  );
-}
-
-function SiftingGrid({ active }) {
-  const pulseRef = useRef();
-  useFrame(({ clock }) => {
-    if (pulseRef.current && active) {
-      pulseRef.current.material.opacity = 0.35 + Math.sin(clock.getElapsedTime() * 8) * 0.15;
-    }
-  });
   return (
     <group>
       <mesh>
-        <planeGeometry args={[0.26, 0.26]} />
-        <meshStandardMaterial color={active ? COLORS.completed : COLORS.inactive} wireframe transparent opacity={0.25} />
+        <planeGeometry args={[0.22, 0.22]} />
+        <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} wireframe transparent opacity={0.15} />
       </mesh>
-      {active && (
-        <mesh ref={pulseRef}>
-          <circleGeometry args={[0.07]} />
-          <meshStandardMaterial color={COLORS.completed} emissive={COLORS.completed} transparent opacity={0.5} />
-        </mesh>
-      )}
+      
+      <group position={[0, -0.06, 0.06]}>
+        <Text fontSize={0.054} color={active ? "#ffffff" : "#64748b"} position={[0, 0.14, 0]}>
+          {`MOD: ${protocolId.toUpperCase()}`}
+        </Text>
+        <Text fontSize={0.048} color={active ? COLORS.active : "#64748b"} position={[0, 0.06, 0]}>
+          {`BASES: ${basisCount}`}
+        </Text>
+        <Text fontSize={0.048} color={active ? COLORS.active : "#64748b"} position={[0, -0.02, 0]}>
+          {`QBER THR: ${qberLimit}`}
+        </Text>
+        <Text fontSize={0.048} color={active ? COLORS.active : "#64748b"} position={[0, -0.1, 0]}>
+          PACKET: 256b
+        </Text>
+      </group>
     </group>
   );
 }
 
-function LiveMetricsColumns({ active, result }) {
-  const qberRef = useRef();
-  const trustRef = useRef();
+function BinaryStream({ active }) {
+  const char1Ref = useRef();
+  const char2Ref = useRef();
 
-  const displayedMetrics = useMemo(() => {
-    if (result && result.metrics) return result.metrics;
-    return { qber: 0.03, trust_score: 98 };
-  }, [result]);
-
-  useFrame(() => {
-    if (!active) {
-      if (qberRef.current) qberRef.current.scale.y = 0.1;
-      if (trustRef.current) trustRef.current.scale.y = 0.1;
-      return;
+  useFrame(({ clock }) => {
+    if (!active) return;
+    const t = clock.getElapsedTime();
+    if (char1Ref.current) {
+      char1Ref.current.position.y = 0.12 - ((t * 0.4) % 0.35);
+      char1Ref.current.text = Math.sin(t * 10) > 0 ? "1" : "0";
     }
-
-    const targetQberHeight = Math.max(0.1, displayedMetrics.qber * 2.2); 
-    const targetTrustHeight = Math.max(0.1, (displayedMetrics.trust_score / 100) * 0.42);
-
-    if (qberRef.current) {
-      qberRef.current.scale.y = THREE.MathUtils.lerp(qberRef.current.scale.y, targetQberHeight, 0.08);
-      qberRef.current.position.y = -0.2 + (qberRef.current.scale.y / 2);
-    }
-    if (trustRef.current) {
-      trustRef.current.scale.y = THREE.MathUtils.lerp(trustRef.current.scale.y, targetTrustHeight, 0.08);
-      trustRef.current.position.y = -0.2 + (trustRef.current.scale.y / 2);
+    if (char2Ref.current) {
+      char2Ref.current.position.y = 0.04 - ((t * 0.45) % 0.35);
+      char2Ref.current.text = Math.cos(t * 12) > 0 ? "0" : "1";
     }
   });
 
   return (
     <group>
-      {/* QBER Bar */}
-      <mesh ref={qberRef} position={[-0.09, -0.2, 0.02]} scale={[1, 0.1, 1]}>
-        <boxGeometry args={[0.05, 1, 0.05]} />
-        <meshStandardMaterial color="#ff315e" emissive="#ff315e" emissiveIntensity={active ? 1.5 : 0.1} />
-      </mesh>
-      <Text position={[-0.09, -0.25, 0.03]} fontSize={0.05} color="#94a3b8">QBER</Text>
-
-      {/* Trust Bar */}
-      <mesh ref={trustRef} position={[0.09, -0.2, 0.02]} scale={[1, 0.1, 1]}>
-        <boxGeometry args={[0.05, 1, 0.05]} />
-        <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={active ? 1.5 : 0.1} />
-      </mesh>
-      <Text position={[0.09, -0.25, 0.03]} fontSize={0.05} color="#94a3b8">TRST</Text>
-    </group>
-  );
-}
-
-function LockStatus({ active, secure }) {
-  const padlockRef = useRef();
-  useFrame(({ clock }) => {
-    if (padlockRef.current && active) {
-      padlockRef.current.rotation.y = Math.sin(clock.getElapsedTime() * 2.5) * 0.2;
-    }
-  });
-
-  const color = !active ? COLORS.inactive : secure ? COLORS.completed : COLORS.eavesdrop;
-
-  return (
-    <group ref={padlockRef}>
-      {/* Shackle */}
-      <mesh position={[0, 0.06, 0.02]} rotation={[0, 0, Math.PI]}>
-        <torusGeometry args={[0.06, 0.016, 8, 16, Math.PI]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 1.5 : 0.2} />
-      </mesh>
-      {/* Body */}
-      <mesh position={[0, -0.04, 0.02]}>
-        <boxGeometry args={[0.15, 0.12, 0.06]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 1.2 : 0.1} />
-      </mesh>
-    </group>
-  );
-}
-
-// ────────── CENTRAL EXECUTION CONTROLLER CORE ───────────────────────────────
-
-function ExecutionCore({ active }) {
-  const ref = useRef();
-  useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.rotation.y = clock.getElapsedTime() * 0.8;
-      ref.current.rotation.x = clock.getElapsedTime() * 0.35;
-    }
-  });
-
-  const color = active ? COLORS.active : COLORS.inactive;
-
-  return (
-    <group position={[0.0, 1.4, 0]}>
-      <mesh ref={ref}>
-        <icosahedronGeometry args={[0.18, 1]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 3.0 : 0.3} wireframe />
-      </mesh>
-      <mesh rotation={[Math.PI / 2.2, 0, 0]}>
-        <torusGeometry args={[0.26, 0.01, 8, 32]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 1.8 : 0.1} />
-      </mesh>
-      <Text position={[0, 0.38, 0.05]} fontSize={0.11} color="#ffffff">
-        EXECUTION CORE
-      </Text>
+      <Text ref={char1Ref} position={[-0.14, 0.1, 0.05]} fontSize={0.076} color={COLORS.active} />
+      <Text ref={char2Ref} position={[0.14, 0.04, 0.05]} fontSize={0.076} color={COLORS.active} />
+      
+      <group position={[0, -0.08, 0.06]}>
+        <Text fontSize={0.044} color="#64748b" position={[0, 0.08, 0]}>RAW KEY SEEDS</Text>
+        <Text fontSize={0.046} color={active ? "#38bdf8" : "#475569"} position={[0, 0.02, 0]}>
+          Alice: 1 0 1 1 0 1
+        </Text>
+        <Text fontSize={0.046} color={active ? "#38bdf8" : "#475569"} position={[0, -0.04, 0]}>
+          Bob:   1 0 1 1 0 1
+        </Text>
+      </group>
     </group>
   );
 }
@@ -458,7 +296,7 @@ function ProtocolSignatureVisualizer({ protocolId, activeNodeIdx }) {
   if (activeNodeIdx !== 3) return null;
 
   return (
-    <group ref={groupRef} position={[0, 0, 0.05]}>
+    <group ref={groupRef} position={[0, 0.02, 0.05]}>
       {protocolId === "bb84" && (
         <group scale={0.42}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -522,6 +360,308 @@ function ProtocolSignatureVisualizer({ protocolId, activeNodeIdx }) {
   );
 }
 
+function PolarizationPlate({ active }) {
+  const meshRef = useRef();
+  useFrame(({ clock }) => {
+    if (meshRef.current && active) {
+      meshRef.current.rotation.z = clock.getElapsedTime() * 1.2;
+    }
+  });
+
+  return (
+    <group>
+      <group position={[0, 0.08, 0]}>
+        <mesh ref={meshRef}>
+          <torusGeometry args={[0.12, 0.008, 8, 24]} />
+          <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} emissive={active ? COLORS.active : "#000000"} />
+          <mesh rotation={[0, 0, Math.PI / 4]}>
+            <boxGeometry args={[0.22, 0.006, 0.006]} />
+            <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} />
+          </mesh>
+          <mesh rotation={[0, 0, -Math.PI / 4]}>
+            <boxGeometry args={[0.22, 0.006, 0.006]} />
+            <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} />
+          </mesh>
+        </mesh>
+      </group>
+      
+      <group position={[0, -0.12, 0.05]}>
+        <Text fontSize={0.046} color={active ? "#a78bfa" : "#475569"} position={[0, 0.04, 0]}>
+          0 ➔ 0° (|0⟩)
+        </Text>
+        <Text fontSize={0.046} color={active ? "#a78bfa" : "#475569"} position={[0, -0.02, 0]}>
+          1 ➔ 45° (|↗⟩)
+        </Text>
+      </group>
+    </group>
+  );
+}
+
+function ChannelCore({ manipulation, active }) {
+  const qubit1 = useRef();
+  const qubit2 = useRef();
+
+  useFrame(({ clock }) => {
+    if (!active) {
+      if (qubit1.current) qubit1.current.position.set(-999, 0, 0);
+      if (qubit2.current) qubit2.current.position.set(-999, 0, 0);
+      return;
+    }
+    const t = clock.getElapsedTime();
+    const x1 = -0.32 + ((t * 0.4) % 0.64);
+    const x2 = -0.32 + (((t + 0.8) * 0.4) % 0.64);
+
+    if (qubit1.current) {
+      qubit1.current.position.x = x1;
+      qubit1.current.position.y = manipulation === "quantum-noise" ? Math.sin(t * 15) * 0.06 : 0;
+    }
+    if (qubit2.current) {
+      qubit2.current.position.x = x2;
+      qubit2.current.position.y = manipulation === "quantum-noise" ? Math.cos(t * 15) * 0.06 : 0;
+    }
+  });
+
+  const isEavesdropped = active && manipulation === "eavesdrop";
+
+  return (
+    <group position={[0, 0.02, 0]}>
+      {/* Central waveguide */}
+      <mesh rotation={[0, 0, Math.PI / 2]} position={[0, 0, 0.01]}>
+        <cylinderGeometry args={[0.008, 0.008, 0.72, 8]} />
+        <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} emissive={active ? COLORS.active : "#000000"} />
+      </mesh>
+
+      {/* Attacker node overlay */}
+      {isEavesdropped && (
+        <group position={[0, 0, 0.06]}>
+          <mesh>
+            <sphereGeometry args={[0.07, 16, 16]} />
+            <meshStandardMaterial color={COLORS.eavesdrop} emissive={COLORS.eavesdrop} emissiveIntensity={2.5} />
+          </mesh>
+          <Text position={[0, 0.12, 0]} fontSize={0.038} color={COLORS.eavesdrop}>🔴 EVE ACTIVE</Text>
+        </group>
+      )}
+
+      {manipulation === "quantum-noise" && active && (
+        <Text position={[0, 0.12, 0.06]} fontSize={0.038} color={COLORS.noise}>NOISE: 14dB</Text>
+      )}
+
+      {manipulation === "crc-tamper" && active && (
+        <Text position={[0, 0.12, 0.06]} fontSize={0.038} color={COLORS.crc}>CRC ALTERATION</Text>
+      )}
+
+      {/* Traveling Qubits inside the conduit card */}
+      <group ref={qubit1} position={[-999, 0, 0.04]}>
+        <mesh>
+          <sphereGeometry args={[0.035, 8, 8]} />
+          <meshStandardMaterial color={isEavesdropped ? COLORS.eavesdrop : COLORS.active} />
+        </mesh>
+        <Text position={[0, 0.05, 0]} fontSize={0.036} color="#ffffff">
+          {isEavesdropped ? "0+" : "1×"}
+        </Text>
+      </group>
+
+      <group ref={qubit2} position={[-999, 0, 0.04]}>
+        <mesh>
+          <sphereGeometry args={[0.035, 8, 8]} />
+          <meshStandardMaterial color={isEavesdropped ? COLORS.eavesdrop : COLORS.active} />
+        </mesh>
+        <Text position={[0, 0.05, 0]} fontSize={0.036} color="#ffffff">
+          {isEavesdropped ? "1+" : "0×"}
+        </Text>
+      </group>
+    </group>
+  );
+}
+
+function SiftingGrid({ active }) {
+  return (
+    <group position={[0, 0.02, 0]}>
+      <group position={[0, 0.08, 0.05]}>
+        <Text fontSize={0.044} color="#64748b" position={[0, 0.05, 0]}>BASIS COMPARISON</Text>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#475569"} position={[0, 0.0, 0]}>
+          Alice: + × + ×
+        </Text>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#475569"} position={[0, -0.05, 0]}>
+          Bob:   + + × ×
+        </Text>
+        <Text fontSize={0.044} color={active ? COLORS.completed : "#475569"} position={[0, -0.1, 0]}>
+          Match: Y N N Y
+        </Text>
+      </group>
+      
+      <group position={[0, -0.12, 0.05]}>
+        <Text fontSize={0.042} color={active ? COLORS.completed : "#475569"}>
+          SIFTED KEY: 128 / 256b
+        </Text>
+      </group>
+    </group>
+  );
+}
+
+function LiveMetricsColumns({ active, result }) {
+  const qberRef = useRef();
+  const trustRef = useRef();
+  const rateRef = useRef();
+
+  const displayedMetrics = useMemo(() => {
+    if (result && result.metrics) return result.metrics;
+    return { qber: 0.04, trust_score: 95, key_generation_rate: 0.45 };
+  }, [result]);
+
+  useFrame(() => {
+    if (!active) {
+      if (qberRef.current) qberRef.current.scale.y = 0.1;
+      if (trustRef.current) trustRef.current.scale.y = 0.1;
+      if (rateRef.current) rateRef.current.scale.y = 0.1;
+      return;
+    }
+
+    const targetQberHeight = Math.max(0.1, displayedMetrics.qber * 2.2); 
+    const targetTrustHeight = Math.max(0.1, (displayedMetrics.trust_score / 100) * 0.42);
+    const targetRateHeight = Math.max(0.1, (displayedMetrics.key_generation_rate || 0.4) * 0.42);
+
+    if (qberRef.current) {
+      qberRef.current.scale.y = THREE.MathUtils.lerp(qberRef.current.scale.y, targetQberHeight, 0.08);
+      qberRef.current.position.y = -0.18 + (qberRef.current.scale.y / 2);
+    }
+    if (trustRef.current) {
+      trustRef.current.scale.y = THREE.MathUtils.lerp(trustRef.current.scale.y, targetTrustHeight, 0.08);
+      trustRef.current.position.y = -0.18 + (trustRef.current.scale.y / 2);
+    }
+    if (rateRef.current) {
+      rateRef.current.scale.y = THREE.MathUtils.lerp(rateRef.current.scale.y, targetRateHeight, 0.08);
+      rateRef.current.position.y = -0.18 + (rateRef.current.scale.y / 2);
+    }
+  });
+
+  return (
+    <group position={[0, -0.02, 0]}>
+      <mesh ref={qberRef} position={[-0.15, -0.18, 0.02]} scale={[1, 0.1, 1]}>
+        <boxGeometry args={[0.04, 1, 0.04]} />
+        <meshStandardMaterial color="#ff315e" emissive="#ff315e" emissiveIntensity={active ? 1.5 : 0.1} />
+      </mesh>
+      <Text position={[-0.15, 0.08, 0.03]} fontSize={0.044} color="#ff315e">
+        {active ? `${(displayedMetrics.qber * 100).toFixed(0)}%` : "0%"}
+      </Text>
+      <Text position={[-0.15, -0.23, 0.03]} fontSize={0.046} color="#64748b">QBER</Text>
+
+      <mesh ref={trustRef} position={[0, -0.18, 0.02]} scale={[1, 0.1, 1]}>
+        <boxGeometry args={[0.04, 1, 0.04]} />
+        <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={active ? 1.5 : 0.1} />
+      </mesh>
+      <Text position={[0, 0.08, 0.03]} fontSize={0.044} color="#10b981">
+        {active ? `${displayedMetrics.trust_score.toFixed(0)}%` : "100%"}
+      </Text>
+      <Text position={[0, -0.23, 0.03]} fontSize={0.046} color="#64748b">TRST</Text>
+
+      <mesh ref={rateRef} position={[0.15, -0.18, 0.02]} scale={[1, 0.1, 1]}>
+        <boxGeometry args={[0.04, 1, 0.04]} />
+        <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={active ? 1.5 : 0.1} />
+      </mesh>
+      <Text position={[0.15, 0.08, 0.03]} fontSize={0.044} color="#38bdf8">
+        {active ? (displayedMetrics.key_generation_rate || 0.45).toFixed(2) : "0.0"}
+      </Text>
+      <Text position={[0.15, -0.23, 0.03]} fontSize={0.046} color="#64748b">RATE</Text>
+    </group>
+  );
+}
+
+function LockStatus({ active, secure, finalized }) {
+  const padlockRef = useRef();
+  useFrame(({ clock }) => {
+    if (padlockRef.current && active) {
+      padlockRef.current.rotation.y = Math.sin(clock.getElapsedTime() * 2.5) * 0.15;
+    }
+  });
+
+  const isSecure = secure;
+  const isFinal = finalized;
+  const statusColor = !isFinal ? COLORS.inactive : isSecure ? COLORS.completed : COLORS.eavesdrop;
+
+  return (
+    <group ref={padlockRef}>
+      {/* Shackle */}
+      <mesh position={[0, 0.06, 0.02]} rotation={[0, 0, Math.PI]}>
+        <torusGeometry args={[0.06, 0.016, 8, 16, Math.PI]} />
+        <meshStandardMaterial color={statusColor} emissive={statusColor} emissiveIntensity={isFinal ? 1.5 : 0.2} />
+      </mesh>
+      {/* Body */}
+      <mesh position={[0, -0.04, 0.02]}>
+        <boxGeometry args={[0.15, 0.12, 0.06]} />
+        <meshStandardMaterial color={statusColor} emissive={statusColor} emissiveIntensity={isFinal ? 1.2 : 0.1} />
+      </mesh>
+      
+      <group position={[0, -0.16, 0.05]}>
+        <Text fontSize={0.044} color={isFinal ? (isSecure ? COLORS.completed : COLORS.eavesdrop) : "#475569"} font="monospace">
+          {isFinal ? (isSecure ? "SESSION SECURE" : "SESSION ABORTED") : "WAITING RESULT"}
+        </Text>
+      </group>
+    </group>
+  );
+}
+
+// ────────── CENTRAL EXECUTION CONTROLLER CORE ───────────────────────────────
+
+function ExecutionCore({ active, activeNodeIdx, protocolId }) {
+  const laserRef = useRef();
+
+  useFrame(({ clock }) => {
+    if (laserRef.current && active) {
+      laserRef.current.material.opacity = 0.45 + Math.sin(clock.getElapsedTime() * 8) * 0.25;
+    }
+  });
+
+  const activeNode = PEG_NODES[activeNodeIdx] || PEG_NODES[0];
+  const dx = activeNode.x - 0.0;
+  const dy = activeNode.y - 1.35;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  const angle = Math.atan2(dy, dx);
+
+  return (
+    <group position={[0.0, 1.35, 0]}>
+      {/* Holographic CPU Panel */}
+      <mesh>
+        <planeGeometry args={[1.5, 0.5]} />
+        <meshStandardMaterial color="#0b132b" transparent opacity={0.88} roughness={0.4} metalness={0.9} />
+      </mesh>
+      <mesh>
+        <planeGeometry args={[1.5, 0.5]} />
+        <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} wireframe />
+      </mesh>
+
+      <group position={[0, 0, 0.05]}>
+        <Text position={[0, 0.14, 0]} fontSize={0.065} color="#94a3b8" font="monospace">
+          [Q-SECCOM EXECUTION CONTROL]
+        </Text>
+        <Text position={[0, 0.01, 0]} fontSize={0.068} color="#ffffff" font="monospace">
+          {`ENGINE: ${active ? "RUNNING" : "STANDBY"}`}
+        </Text>
+        <Text position={[0, -0.12, 0]} fontSize={0.064} color={active ? COLORS.active : "#475569"} font="monospace">
+          {`ACTIVE MODULE: ${protocolId.toUpperCase()}`}
+        </Text>
+      </group>
+
+      {/* Dispatching Laser Conduit */}
+      {active && (
+        <group position={[0, 0, -0.05]} rotation={[0, 0, angle]}>
+          <mesh position={[dist / 2, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.012, 0.012, dist, 8]} />
+            <meshStandardMaterial
+              ref={laserRef}
+              color={COLORS.active}
+              emissive={COLORS.active}
+              emissiveIntensity={3.0}
+              transparent
+              opacity={0.6}
+            />
+          </mesh>
+        </group>
+      )}
+    </group>
+  );
+}
+
 // ────────── MAIN QUANTUMSCENE REDESIGN ───────────────────────────────────────
 
 export default function QuantumScene({
@@ -577,7 +717,7 @@ export default function QuantumScene({
           <DataTracePacket activeNodeIdx={activeNodeIdx} progress={progress} isIdle={isIdle} />
 
           {/* Central Execution Controller Core */}
-          <ExecutionCore active={!isIdle} />
+          <ExecutionCore active={!isIdle} activeNodeIdx={activeNodeIdx} protocolId={protocolId} />
 
           {/* M-01: Init Specs Node */}
           <ProcessingCard
@@ -587,7 +727,7 @@ export default function QuantumScene({
             active={activeNodeIdx === 0}
             completed={activeNodeIdx > 0}
           >
-            <SpecMatrix active={activeNodeIdx === 0} />
+            <SpecMatrix active={activeNodeIdx === 0} protocolId={protocolId} />
           </ProcessingCard>
 
           {/* M-02: Key Gen Node */}
@@ -598,7 +738,7 @@ export default function QuantumScene({
             active={activeNodeIdx === 1}
             completed={activeNodeIdx > 1}
           >
-            {activeNodeIdx >= 1 ? <BinaryStream /> : <Text fontSize={0.06} color="#475569">STANDBY</Text>}
+            <BinaryStream active={activeNodeIdx === 1} />
           </ProcessingCard>
 
           {/* M-03: Encoding Node */}
@@ -654,7 +794,7 @@ export default function QuantumScene({
             active={activeNodeIdx === 6}
             completed={activeNodeIdx > 6}
           >
-            <LockStatus active={activeNodeIdx >= 6} secure={result?.metrics?.secure} />
+            <LockStatus active={activeNodeIdx >= 6} secure={result?.metrics?.secure} finalized={finalized} />
           </ProcessingCard>
 
           <OrbitControls enableZoom={true} enablePan={false} maxPolarAngle={Math.PI / 2} minPolarAngle={Math.PI / 3} />
