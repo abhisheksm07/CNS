@@ -593,7 +593,7 @@ function LockStatus({ active, secure, finalized }) {
       </mesh>
       
       <group position={[0, -0.16, 0.05]}>
-        <Text fontSize={0.044} color={isFinal ? (isSecure ? COLORS.completed : COLORS.eavesdrop) : "#475569"} font="monospace">
+        <Text fontSize={0.044} color={isFinal ? (isSecure ? COLORS.completed : COLORS.eavesdrop) : "#475569"}>
           {isFinal ? (isSecure ? "SESSION SECURE" : "SESSION ABORTED") : "WAITING RESULT"}
         </Text>
       </group>
@@ -631,13 +631,13 @@ function ExecutionCore({ active, activeNodeIdx, protocolId }) {
       </mesh>
 
       <group position={[0, 0, 0.05]}>
-        <Text position={[0, 0.14, 0]} fontSize={0.065} color="#94a3b8" font="monospace">
+        <Text position={[0, 0.14, 0]} fontSize={0.065} color="#94a3b8">
           [Q-SECCOM EXECUTION CONTROL]
         </Text>
-        <Text position={[0, 0.01, 0]} fontSize={0.068} color="#ffffff" font="monospace">
+        <Text position={[0, 0.01, 0]} fontSize={0.068} color="#ffffff">
           {`ENGINE: ${active ? "RUNNING" : "STANDBY"}`}
         </Text>
-        <Text position={[0, -0.12, 0]} fontSize={0.064} color={active ? COLORS.active : "#475569"} font="monospace">
+        <Text position={[0, -0.12, 0]} fontSize={0.064} color={active ? COLORS.active : "#475569"}>
           {`ACTIVE MODULE: ${protocolId.toUpperCase()}`}
         </Text>
       </group>
