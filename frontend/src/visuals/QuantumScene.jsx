@@ -35,26 +35,7 @@ function getActiveNodeIndex(activeStepId) {
   return PEG_NODES.findIndex((node) => stepIdx >= node.stepRange[0] && stepIdx <= node.stepRange[1]);
 }
 
-// 🎥 Cinematic Camera Tracking component — interpolates position based on active FSM step
-function InteractiveCamera({ activeNodeIdx }) {
-  useFrame(({ camera }) => {
-    let targetX = 0;
-    let targetY = 1.8;
-    let targetZ = 6.2;
 
-    const node = PEG_NODES[activeNodeIdx];
-    if (node) {
-      targetX = node.x;
-      targetY = 1.4;
-      targetZ = 3.8;
-    }
-
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.05);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.05);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.05);
-  });
-  return null;
-}
 
 // ────────── PEG GRAPH COMPONENTS ─────────────────────────────────────────────
 
@@ -437,8 +418,6 @@ export default function QuantumScene({
               </group>
             )}
 
-            {/* Cinematic Camera Control */}
-            <InteractiveCamera activeNodeIdx={activeNodeIdx} />
 
           </Float>
 
