@@ -328,7 +328,7 @@ function DisturbanceHeatmap({ manipulation }) {
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.8} transparent opacity={0.16} wireframe />
       </mesh>
 
-      <Text position={[0, 0.82, 0.2]} fontSize={0.1} color={color} font="monospace">
+      <Text position={[0, 0.82, 0.2]} fontSize={0.1} color={color}>
         {manipulation === "eavesdrop" ? "ATTACKER INTERCEPT ACTIVE" : manipulation === "crc-tamper" ? "CRC PAYLOAD CORRUPTED" : "NOISE FIELD ACTIVE"}
       </Text>
     </group>
@@ -428,10 +428,10 @@ export default function QuantumScene({
             {/* 3D Floating Metrics (Layer 8) */}
             {!isIdle && (
               <group position={[activeNode.x, 0.85, 0.2]}>
-                <Text fontSize={0.11} color="#34d399" font="monospace">
+                <Text fontSize={0.11} color="#34d399">
                   {`QBER: ${(displayedMetrics.qber * 100).toFixed(0)}%`}
                 </Text>
-                <Text fontSize={0.11} color="#60a5fa" font="monospace" position={[0, -0.16, 0]}>
+                <Text fontSize={0.11} color="#60a5fa" position={[0, -0.16, 0]}>
                   {`Trust: ${(displayedMetrics.trust_score || 100).toFixed(0)}%`}
                 </Text>
               </group>
