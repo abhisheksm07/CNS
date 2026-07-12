@@ -28,6 +28,50 @@ function getActiveNodeIndex(activeStepId) {
   return PEG_NODES.findIndex((node) => stepIdx >= node.stepRange[0] && stepIdx <= node.stepRange[1]);
 }
 
+function getLiveActionText(nodeId, protocolId, manipulation) {
+  switch (nodeId) {
+    case "init":
+      return "Reading specification configuration profiles... Checking environment variables.";
+    case "key":
+      return "Fluctuating high-entropy seed bits. Generating 256-bit raw random key sequence.";
+    case "encode":
+      return "Polarizing key bits using rectilinear (+) and diagonal (×) polarization filters.";
+    case "channel":
+      return manipulation !== "none"
+        ? `ALERT: Intercepted via ${manipulation.toUpperCase()}! Photon spin collapse triggered.`
+        : "Transmitting qubits through glass waveguide. Spin vectors stable.";
+    case "verify":
+      return "Comparing Alice & Bob basis choices. Discarding mismatches classically.";
+    case "analyze":
+      return "Calculating QBER from sample comparison. Running vulnerability scan.";
+    case "result":
+      return "AES key generation complete. Encrypting transmission payload.";
+    default:
+      return "Processing...";
+  }
+}
+
+function getCompletedActionText(nodeId, protocolId) {
+  switch (nodeId) {
+    case "init":
+      return "Validated protocol specifications successfully.";
+    case "key":
+      return "Generated 256 bits of high-entropy key seeds.";
+    case "encode":
+      return "Polarized qubits successfully dispatched to fiber.";
+    case "channel":
+      return "Qubits reached receiver node safely.";
+    case "verify":
+      return "Bases compared. Sifted key length is 64 bits.";
+    case "analyze":
+      return "QBER threshold check complete. Metrics calculated.";
+    case "result":
+      return "Key delivered. Classical message payload encrypted.";
+    default:
+      return "Completed.";
+  }
+}
+
 function getPacketColor(activeNodeIdx) {
   if (activeNodeIdx === 0) return "#3b82f6"; // Blue (Execution signal)
   if (activeNodeIdx === 1) return COLORS.active; // Cyan (Key bits)
@@ -204,7 +248,7 @@ export default function QuantumScene({
   }, [activeNode.id, protocolId, entropySeed, manipulation, displayedMetrics, result]);
 
   return (
-    <div className="rounded-xl border border-white/10 bg-[#060814] flex flex-col relative overflow-hidden transition-all duration-300 h-[68vh] w-full min-h-[620px]">
+    <div className="rounded-xl border border-white/10 bg-[#060814] flex flex-col relative overflow-hidden transition-all duration-300 h-[76vh] w-full min-h-[720px]">
       
       {/* 📋 Modern Header Bar */}
       <div className="flex flex-wrap items-center justify-between border-b border-white/5 bg-slate-950/80 px-4 py-2 text-[9px] gap-2">
@@ -231,16 +275,16 @@ export default function QuantumScene({
         </div>
       </div>
 
-      {/* 2D Flow Map Viewport - Taller flow scene layout with scroll reference */}
+      {/* 2D Flow Map Viewport - Expanded vertical height to support sub-cards */}
       <div 
         ref={scrollContainerRef}
-        className="flex-1 flex items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black border-b border-white/5 min-h-[320px] scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent"
+        className="flex-1 flex items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black border-b border-white/5 min-h-[410px] scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent"
       >
         
         {/* Background Grid Accent */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293708_1px,transparent_1px),linear-gradient(to_bottom,#1f293708_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
 
-        {/* [2D FLOW MAP LAYOUT] - Enlarged Cards (w-152 h-300) */}
+        {/* [2D FLOW MAP LAYOUT] */}
         <div className="flex items-center justify-between w-full max-w-7xl gap-4 mt-2 z-10 px-10">
           {PEG_NODES.map((node, index) => {
             const isActive = index === activeNodeIdx;
@@ -249,196 +293,223 @@ export default function QuantumScene({
 
             return (
               <React.Fragment key={node.id}>
-                {/* 📦 Module Card - Increased dimensions to w-[152px] h-[300px] */}
-                <div 
-                  data-node-index={index}
-                  className={`w-[152px] min-w-[152px] h-[300px] rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-500 relative ${
-                    isActive
-                      ? "border-cyan-400 border-2 bg-slate-900/95 shadow-[0_0_30px_rgba(47,252,255,0.45)] scale-[1.06] z-10"
-                      : isCompleted
-                      ? "border-emerald-500/40 bg-slate-950/70"
-                      : "border-slate-800 bg-slate-950/20 opacity-55"
-                  }`}
-                >
-                  {/* Blinking ACTIVE Processing Tag Badge at top */}
-                  {isActive && (
-                    <span className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 bg-cyan-500 text-black text-[7.5px] font-black uppercase px-2 py-0.5 rounded-full shadow-[0_0_8px_#2ffcff] animate-pulse whitespace-nowrap">
-                      PROCESSING
-                    </span>
-                  )}
-
-                  {/* Glowing header bar */}
-                  <div className={`absolute top-0 left-4 right-4 h-[2px] rounded-full ${
-                    isActive ? "bg-cyan-400 shadow-[0_0_8px_#2ffcff]" : isCompleted ? "bg-emerald-400" : "bg-slate-800"
-                  }`} />
-
-                  {/* Header info */}
-                  <div className="mt-1">
-                    <span className="text-[8px] font-mono text-slate-500 block">{node.code}</span>
-                    <span className={`text-[10px] font-bold tracking-wide uppercase block truncate ${
-                      isActive ? "text-cyan-400" : "text-white"
-                    }`}>{node.label}</span>
-                  </div>
-
-                  {/* 📊 LCD Inset Content Panel - Expanded min-height for taller card */}
-                  <div className="flex-1 bg-black/80 rounded-lg p-2.5 my-3.5 flex flex-col justify-center border border-white/5 relative overflow-hidden min-h-[162px]">
-                    
-                    {/* M-01 Content */}
-                    {node.id === "init" && (
-                      <div className="text-[9px] font-mono space-y-2 text-white">
-                        <div className="flex justify-between text-cyan-400 border-b border-white/5 pb-1 font-bold">
-                          <span>SPEC:</span> <span>{protocolId.toUpperCase()}</span>
-                        </div>
-                        <div className="flex justify-between mt-1"><span>BASES:</span> <span className="text-slate-300">{protocolId === "sixstate" ? "3" : "2"}</span></div>
-                        <div className="flex justify-between"><span>LIMIT:</span> <span className="text-rose-400">{protocolId === "sixstate" ? "16.7%" : "11.0%"}</span></div>
-                        <div className="flex justify-between"><span>PACKET:</span> <span className="text-slate-300">256b</span></div>
-                        <div className="flex justify-between border-t border-white/5 pt-1 text-[8px] text-emerald-400">
-                          <span>ENV CHECK:</span> <span className="font-bold">OK</span>
-                        </div>
-                      </div>
+                {/* Vertical Column wrapping card + sub-status text box */}
+                <div data-node-index={index} className="relative flex flex-col items-center pb-24 flex-shrink-0">
+                  
+                  {/* 📦 Module Card (w-152 h-260 to accommodate the height) */}
+                  <div 
+                    className={`w-[152px] min-w-[152px] h-[260px] rounded-xl border p-3.5 flex flex-col justify-between transition-all duration-500 relative ${
+                      isActive
+                        ? "border-cyan-400 border-2 bg-slate-900/95 shadow-[0_0_30px_rgba(47,252,255,0.45)] scale-[1.06] z-10"
+                        : isCompleted
+                        ? "border-emerald-500/40 bg-slate-950/70"
+                        : "border-slate-800 bg-slate-950/20 opacity-55"
+                    }`}
+                  >
+                    {/* Blinking ACTIVE Processing Tag Badge at top */}
+                    {isActive && (
+                      <span className="absolute -top-2.5 left-1/2 transform -translate-x-1/2 bg-cyan-500 text-black text-[7.5px] font-black uppercase px-2 py-0.5 rounded-full shadow-[0_0_8px_#2ffcff] animate-pulse whitespace-nowrap">
+                        PROCESSING
+                      </span>
                     )}
 
-                    {/* M-02 Content */}
-                    {node.id === "key" && (
-                      <div className="flex flex-col items-center justify-center space-y-2 text-white">
-                        <div className="relative w-10 h-10 rounded-full border border-cyan-500/20 flex items-center justify-center">
-                          <div className={`absolute inset-0 rounded-full border border-dashed border-cyan-400 ${isActive ? "animate-spin" : ""}`} />
-                          <span className="text-[8px] font-mono font-bold text-cyan-400">
-                            {isActive ? `${entropySeed.toFixed(1)}%` : "99.8%"}
-                          </span>
-                        </div>
-                        <div className="text-center w-full">
-                          <span className="text-[7.5px] text-slate-400 uppercase tracking-wider block border-t border-white/5 pt-1 mt-1">Raw Bits</span>
-                          <span className="text-[8px] font-mono text-cyan-300 tracking-widest block truncate mt-0.5">
-                            {isActive ? binaryStreamText : "101101"}
-                          </span>
-                        </div>
-                      </div>
-                    )}
+                    {/* Glowing header bar */}
+                    <div className={`absolute top-0 left-4 right-4 h-[2px] rounded-full ${
+                      isActive ? "bg-cyan-400 shadow-[0_0_8px_#2ffcff]" : isCompleted ? "bg-emerald-400" : "bg-slate-800"
+                    }`} />
 
-                    {/* M-03 Content */}
-                    {node.id === "encode" && (
-                      <div className="flex flex-col items-center justify-center space-y-2.5 text-white">
-                        <div className="relative w-10 h-10 rounded-full border border-slate-800 flex items-center justify-center bg-slate-950/40">
-                          <svg className={`w-7 h-7 text-violet-400 ${isActive ? "animate-pulse" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                            <line x1="12" y1="4" x2="12" y2="20" />
-                            <line x1="4" y1="12" x2="20" y2="12" />
-                            <line x1="6.34" y1="6.34" x2="17.66" y2="17.66" />
-                          </svg>
-                        </div>
-                        <div className="text-center font-mono text-[7.5px] text-violet-300 w-full border-t border-white/5 pt-1">
-                          <div>BASIS: {isActive ? "×" : "+"}</div>
-                          <div className="mt-0.5 text-slate-400">STATE: {isActive ? "|135°⟩" : "|90°⟩"}</div>
-                        </div>
-                      </div>
-                    )}
+                    {/* Header info */}
+                    <div className="mt-1">
+                      <span className="text-[8px] font-mono text-slate-500 block">{node.code}</span>
+                      <span className={`text-[10px] font-bold tracking-wide uppercase block truncate ${
+                        isActive ? "text-cyan-400" : "text-white"
+                      }`}>{node.label}</span>
+                    </div>
 
-                    {/* M-04 Content */}
-                    {node.id === "channel" && (
-                      <div className="flex flex-col items-center justify-center space-y-2 text-white w-full">
-                        <div className={`w-full h-8 rounded border border-white/5 bg-slate-950/95 relative overflow-hidden flex items-center justify-around ${
-                          manipulation !== "none" && isActive ? "border-rose-500/40" : ""
+                    {/* 📊 LCD Inset Content Panel */}
+                    <div className="flex-1 bg-black/80 rounded-lg p-2.5 my-3.5 flex flex-col justify-center border border-white/5 relative overflow-hidden min-h-[142px]">
+                      
+                      {/* M-01 Content */}
+                      {node.id === "init" && (
+                        <div className="text-[9px] font-mono space-y-1.5 text-white">
+                          <div className="flex justify-between text-cyan-400 border-b border-white/5 pb-1 font-bold">
+                            <span>SPEC:</span> <span>{protocolId.toUpperCase()}</span>
+                          </div>
+                          <div className="flex justify-between mt-1"><span>BASES:</span> <span className="text-slate-300">{protocolId === "sixstate" ? "3" : "2"}</span></div>
+                          <div className="flex justify-between"><span>LIMIT:</span> <span className="text-rose-400">{protocolId === "sixstate" ? "16.7%" : "11.0%"}</span></div>
+                          <div className="flex justify-between"><span>PACKET:</span> <span className="text-slate-300">256b</span></div>
+                          <div className="flex justify-between border-t border-white/5 pt-1 text-[8px] text-emerald-400">
+                            <span>ENV CHECK:</span> <span className="font-bold">OK</span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* M-02 Content */}
+                      {node.id === "key" && (
+                        <div className="flex flex-col items-center justify-center space-y-2 text-white">
+                          <div className="relative w-10 h-10 rounded-full border border-cyan-500/20 flex items-center justify-center">
+                            <div className={`absolute inset-0 rounded-full border border-dashed border-cyan-400 ${isActive ? "animate-spin" : ""}`} />
+                            <span className="text-[8px] font-mono font-bold text-cyan-400">
+                              {isActive ? `${entropySeed.toFixed(1)}%` : "99.8%"}
+                            </span>
+                          </div>
+                          <div className="text-center w-full">
+                            <span className="text-[7.5px] text-slate-400 uppercase tracking-wider block border-t border-white/5 pt-1 mt-1">Raw Bits</span>
+                            <span className="text-[8px] font-mono text-cyan-300 tracking-widest block truncate mt-0.5">
+                              {isActive ? binaryStreamText : "101101"}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* M-03 Content */}
+                      {node.id === "encode" && (
+                        <div className="flex flex-col items-center justify-center space-y-2.5 text-white">
+                          <div className="relative w-10 h-10 rounded-full border border-slate-800 flex items-center justify-center bg-slate-950/40">
+                            <svg className={`w-7 h-7 text-violet-400 ${isActive ? "animate-pulse" : ""}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                              <line x1="12" y1="4" x2="12" y2="20" />
+                              <line x1="4" y1="12" x2="20" y2="12" />
+                              <line x1="6.34" y1="6.34" x2="17.66" y2="17.66" />
+                            </svg>
+                          </div>
+                          <div className="text-center font-mono text-[7.5px] text-violet-300 w-full border-t border-white/5 pt-1">
+                            <div>BASIS: {isActive ? "×" : "+"}</div>
+                            <div className="mt-0.5 text-slate-400">STATE: {isActive ? "|135°⟩" : "|90°⟩"}</div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* M-04 Content */}
+                      {node.id === "channel" && (
+                        <div className="flex flex-col items-center justify-center space-y-2 text-white w-full">
+                          <div className={`w-full h-8 rounded border border-white/5 bg-slate-950/95 relative overflow-hidden flex items-center justify-around ${
+                            manipulation !== "none" && isActive ? "border-rose-500/40" : ""
                         }`}>
-                          {isActive && (
-                            <div className="flex items-center gap-1.5">
-                              <div className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-ping" />
-                              <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                            {isActive && (
+                              <div className="flex items-center gap-1.5">
+                                <div className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-ping" />
+                                <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                              </div>
+                            )}
+                            {manipulation === "eavesdrop" && isActive && (
+                              <div className="absolute inset-y-0 right-4 w-1.5 bg-rose-500 shadow-[0_0_8px_#ff315e]" title="Eve Interceptor" />
+                            )}
+                          </div>
+                          <div className="text-center font-mono text-[7px] text-slate-400 w-full border-t border-white/5 pt-1.5">
+                            <div className={`truncate uppercase font-bold ${manipulation !== "none" && isActive ? "text-rose-400" : "text-slate-300"}`}>
+                              {manipulation === "none" ? "Quantum Fiber" : manipulation}
                             </div>
-                          )}
-                          {manipulation === "eavesdrop" && isActive && (
-                            <div className="absolute inset-y-0 right-4 w-1.5 bg-rose-500 shadow-[0_0_8px_#ff315e]" title="Eve Interceptor" />
-                          )}
-                        </div>
-                        <div className="text-center font-mono text-[7px] text-slate-400 w-full border-t border-white/5 pt-1.5">
-                          <div className={`truncate uppercase font-bold ${manipulation !== "none" && isActive ? "text-rose-400" : "text-slate-300"}`}>
-                            {manipulation === "none" ? "Quantum Fiber" : manipulation}
+                            <div className="text-[6.5px] mt-0.5">Medium Loss: 0.18dB</div>
                           </div>
-                          <div className="text-[6.5px] mt-0.5">Medium Loss: 0.18dB</div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* M-05 Content */}
-                    {node.id === "verify" && (
-                      <div className="text-[7.5px] font-mono space-y-1.5 text-white">
-                        <div className="flex justify-between border-b border-white/5 pb-1">
-                          <span>Sift Check:</span>
-                          <span className="text-emerald-400 font-bold font-sans">✓ ✗ ✓ ✗</span>
+                      {/* M-05 Content */}
+                      {node.id === "verify" && (
+                        <div className="text-[7.5px] font-mono space-y-1.5 text-white">
+                          <div className="flex justify-between border-b border-white/5 pb-1">
+                            <span>Sift Check:</span>
+                            <span className="text-emerald-400 font-bold font-sans">✓ ✗ ✓ ✗</span>
+                          </div>
+                          <div className="flex justify-between mt-1"><span>Alice bases:</span> <span className="text-cyan-400 font-bold">+ × + ×</span></div>
+                          <div className="flex justify-between"><span>Bob bases:</span> <span className="text-cyan-400 font-bold">+ + × ×</span></div>
+                          <div className="text-center text-[7px] text-emerald-400 mt-1 bg-emerald-950/40 rounded border border-emerald-900/30 py-0.5">
+                            SIFT MATCH: 50%
+                          </div>
                         </div>
-                        <div className="flex justify-between mt-1"><span>Alice bases:</span> <span className="text-cyan-400 font-bold">+ × + ×</span></div>
-                        <div className="flex justify-between"><span>Bob bases:</span> <span className="text-cyan-400 font-bold">+ + × ×</span></div>
-                        <div className="text-center text-[7px] text-emerald-400 mt-1 bg-emerald-950/40 rounded border border-emerald-900/30 py-0.5">
-                          SIFT MATCH: 50%
-                        </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* M-06 Content */}
-                    {node.id === "analyze" && (
-                      <div className="space-y-2 w-full text-[7.5px] font-mono text-white">
-                        <div>
-                          <div className="flex justify-between text-[7px] text-slate-400"><span>QBER</span> <span className="text-rose-400 font-bold">{isActive || isCompleted ? `${(displayedMetrics.qber * 100).toFixed(0)}%` : "0%"}</span></div>
-                          <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
-                            <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: isActive || isCompleted ? `${displayedMetrics.qber * 100}%` : "0%" }} />
+                      {/* M-06 Content */}
+                      {node.id === "analyze" && (
+                        <div className="space-y-2 w-full text-[7.5px] font-mono text-white">
+                          <div>
+                            <div className="flex justify-between text-[7px] text-slate-400"><span>QBER</span> <span className="text-rose-400 font-bold">{isActive || isCompleted ? `${(displayedMetrics.qber * 100).toFixed(0)}%` : "0%"}</span></div>
+                            <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                              <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: isActive || isCompleted ? `${displayedMetrics.qber * 100}%` : "0%" }} />
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[7px] text-slate-400"><span>TRUST</span> <span className="text-emerald-400 font-bold">{isActive || isCompleted ? `${displayedMetrics.trust_score.toFixed(0)}%` : "100%"}</span></div>
+                            <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                              <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: isActive || isCompleted ? `${displayedMetrics.trust_score}%` : "100%" }} />
+                            </div>
+                          </div>
+                          <div>
+                            <div className="flex justify-between text-[7px] text-slate-400"><span>RATE</span> <span className="text-sky-400 font-bold">{isActive || isCompleted ? (displayedMetrics.key_generation_rate || 0.45).toFixed(2) : "0.00"}</span></div>
+                            <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+                              <div className="h-full bg-sky-500 transition-all duration-500" style={{ width: isActive || isCompleted ? `${(displayedMetrics.key_generation_rate || 0.45) * 100}%` : "0%" }} />
+                            </div>
                           </div>
                         </div>
-                        <div>
-                          <div className="flex justify-between text-[7px] text-slate-400"><span>TRUST</span> <span className="text-emerald-400 font-bold">{isActive || isCompleted ? `${displayedMetrics.trust_score.toFixed(0)}%` : "100%"}</span></div>
-                          <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
-                            <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: isActive || isCompleted ? `${displayedMetrics.trust_score}%` : "100%" }} />
-                          </div>
-                        </div>
-                        <div>
-                          <div className="flex justify-between text-[7px] text-slate-400"><span>RATE</span> <span className="text-sky-400 font-bold">{isActive || isCompleted ? (displayedMetrics.key_generation_rate || 0.45).toFixed(2) : "0.00"}</span></div>
-                          <div className="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
-                            <div className="h-full bg-sky-500 transition-all duration-500" style={{ width: isActive || isCompleted ? `${(displayedMetrics.key_generation_rate || 0.45) * 100}%` : "0%" }} />
-                          </div>
-                        </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* M-07 Content */}
-                    {node.id === "result" && (
-                      <div className="flex flex-col items-center justify-center space-y-2 text-white">
-                        <div className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all ${
-                          finalized 
-                            ? (result?.metrics?.secure ? "border-emerald-500 bg-emerald-950/30 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.2)]" : "border-rose-500 bg-rose-950/30 text-rose-400 shadow-[0_0_8px_rgba(239,68,68,0.2)]") 
-                            : "border-slate-800 text-slate-600"
-                        }`}>
-                          {finalized && result?.metrics?.secure ? (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5" viewBox="0 0 20 20" fill="currentColor">
-                              <path fillRule="evenodd" d="M2.166 4.9L10 1.154 17.834 4.9a2 2 0 011.166 1.8v3.285a9.016 9.016 0 01-5.051 8.126l-3.41 1.637a1 1 0 01-.878 0l-3.41-1.637A9.016 9.016 0 011 9.985V6.7a2 2 0 011.166-1.8zM13.707 8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                            </svg>
-                          ) : (
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5" viewBox="0 0 20 20" fill="currentColor">
-                              <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
-                            </svg>
-                          )}
-                        </div>
-                        <div className="text-center font-mono text-[7px] w-full border-t border-white/5 pt-1">
-                          <span className={`uppercase font-bold block ${
-                            finalized ? (result?.metrics?.secure ? "text-emerald-400" : "text-rose-400") : "text-slate-500"
+                      {/* M-07 Content */}
+                      {node.id === "result" && (
+                        <div className="flex flex-col items-center justify-center space-y-2 text-white">
+                          <div className={`w-8 h-8 rounded-full border flex items-center justify-center transition-all ${
+                            finalized 
+                              ? (result?.metrics?.secure ? "border-emerald-500 bg-emerald-950/30 text-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.2)]" : "border-rose-500 bg-rose-950/30 text-rose-400 shadow-[0_0_8px_rgba(239,68,68,0.2)]") 
+                              : "border-slate-800 text-slate-600"
                           }`}>
-                            {finalized ? (result?.metrics?.secure ? "Released" : "Aborted") : "Secure Session"}
-                          </span>
-                          {finalized && result?.metrics?.secure && (
-                            <span className="text-[6px] text-slate-400 truncate block mt-0.5">HASH: 0x9A3B</span>
-                          )}
+                            {finalized && result?.metrics?.secure ? (
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M2.166 4.9L10 1.154 17.834 4.9a2 2 0 011.166 1.8v3.285a9.016 9.016 0 01-5.051 8.126l-3.41 1.637a1 1 0 01-.878 0l-3.41-1.637A9.016 9.016 0 011 9.985V6.7a2 2 0 011.166-1.8zM13.707 8.707a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                              </svg>
+                            ) : (
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4.5 w-4.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                              </svg>
+                            )}
+                          </div>
+                          <div className="text-center font-mono text-[7px] w-full border-t border-white/5 pt-1">
+                            <span className={`uppercase font-bold block ${
+                              finalized ? (result?.metrics?.secure ? "text-emerald-400" : "text-rose-400") : "text-slate-500"
+                            }`}>
+                              {finalized ? (result?.metrics?.secure ? "Released" : "Aborted") : "Secure Session"}
+                            </span>
+                            {finalized && result?.metrics?.secure && (
+                              <span className="text-[6px] text-slate-400 truncate block mt-0.5">HASH: 0x9A3B</span>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
+                    </div>
+
+                    {/* Lower status string */}
+                    <span className="text-[7.5px] font-mono text-slate-500 block truncate text-center">
+                      {isActive ? "Executing..." : isCompleted ? "Completed" : "Queued"}
+                    </span>
                   </div>
 
-                  {/* Lower status string */}
-                  <span className="text-[7.5px] font-mono text-slate-500 block truncate text-center">
-                    {isActive ? "Executing..." : isCompleted ? "Completed" : "Queued"}
-                  </span>
+                  {/* 📝 Live Sub-card Status Text (Renders directly BELOW the card) */}
+                  <div className={`absolute bottom-0 w-[152px] h-[82px] rounded-lg p-2.5 text-[9px] border transition-all duration-500 font-mono flex flex-col justify-between ${
+                    isActive 
+                      ? "border-cyan-500 bg-cyan-950/40 text-cyan-200 shadow-[0_0_15px_rgba(47,252,255,0.2)] animate-pulse"
+                      : isCompleted
+                      ? "border-emerald-500/20 bg-slate-950/60 text-emerald-400"
+                      : "border-slate-900 bg-slate-950/10 text-slate-600"
+                  }`}>
+                    <div className="font-bold border-b border-white/5 pb-1 flex justify-between text-[8px]">
+                      <span>{node.code} LOG</span>
+                      <span className={isActive ? "text-cyan-400 animate-pulse" : isCompleted ? "text-emerald-400" : "text-slate-600"}>
+                        {isActive ? "ACTIVE" : isCompleted ? "SUCCESS" : "WAITING"}
+                      </span>
+                    </div>
+                    <p className="leading-snug text-[8px] flex-1 flex items-center mt-1">
+                      {isActive 
+                        ? getLiveActionText(node.id, protocolId, manipulation)
+                        : isCompleted 
+                        ? getCompletedActionText(node.id, protocolId) 
+                        : "Awaiting execution sequence..."}
+                    </p>
+                  </div>
+
                 </div>
 
-                {/* ⚡ Connector Line */}
+                {/* ⚡ Connector Line (Vertically centered relative to cards) */}
                 {nextNode && (
-                  <div className="flex-1 h-[2px] min-w-[20px] bg-slate-800 relative">
+                  <div className="flex-grow h-[2px] min-w-[20px] bg-slate-800 relative -mt-24">
                     {isActive && (
                       <>
                         {/* Glowing progress line */}
