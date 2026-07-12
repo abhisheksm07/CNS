@@ -69,9 +69,116 @@ export default function QuantumScene({
     setIsFullscreen((prev) => !prev);
   }, []);
 
+  // Diagnostics metadata generation based on active module
+  const diagnosticsData = useMemo(() => {
+    switch (activeNode.id) {
+      case "init":
+        return {
+          title: "Specification Loading & Validation",
+          operation: "Validation Check: bases ∈ {2, 3}, qber_threshold < 0.25",
+          log: `Loading firmware profile for ${protocolId.toUpperCase()} protocol. Checking pre-execution environment parameters. Socket verified. Ready.`,
+          threatLevel: "STABLE",
+          parameters: [
+            { label: "Protocol", value: protocolId.toUpperCase() },
+            { label: "Bases count", value: protocolId === "sixstate" ? "3" : "2" },
+            { label: "QBER Limit", value: protocolId === "sixstate" ? "16.7%" : "11.0%" }
+          ]
+        };
+      case "key":
+        return {
+          title: "Entropy Sifting & Quantum Key Generation",
+          operation: "Key Length (N) = 256 bits, Basis Selection: s_i ∈ {+, ×}",
+          log: "Generating high-entropy raw random bit string via silicon random source. Selecting random bases sequence for state mapping.",
+          threatLevel: "STABLE",
+          parameters: [
+            { label: "Raw length", value: "256 bits" },
+            { label: "Entropy", value: `${entropySeed.toFixed(2)}%` },
+            { label: "Bases map", value: "Random (50% probability)" }
+          ]
+        };
+      case "encode":
+        return {
+          title: "State Mapping & Qubit Polarization",
+          operation: "|ψ⟩ = cos(θ)|0⟩ + sin(θ)|1⟩, θ ∈ {0°, 90°, 45°, 135°}",
+          log: "Applying polarization operators to classical bits. Rectilinear (+) and Diagonal (×) mapping complete. Dispatching to fiber waveguide.",
+          threatLevel: "STABLE",
+          parameters: [
+            { label: "State 0 (+)", value: "|0⟩" },
+            { label: "State 1 (+)", value: "|90°⟩" },
+            { label: "State 1 (×)", value: "|135°⟩" }
+          ]
+        };
+      case "channel":
+        const hasInterception = manipulation !== "none";
+        return {
+          title: "Waveguide Transmission & Medium Disruption",
+          operation: "H_channel |ψ_in⟩ ➔ |ψ_out⟩ = H_noise |ψ_in⟩",
+          log: hasInterception 
+            ? `WARNING: Medium alteration detected! Preset ${manipulation.toUpperCase()} active. Photon spin collapse occurring.`
+            : "Photons traveling through fiber conduit. Quantum channel signal stable. No active interception detected.",
+          threatLevel: hasInterception ? "DANGER" : "STABLE",
+          parameters: [
+            { label: "Channel status", value: hasInterception ? "Interrupted" : "Clear" },
+            { label: "Interference type", value: manipulation },
+            { label: "Medium", value: "Optical Waveguide" }
+          ]
+        };
+      case "verify":
+        return {
+          title: "Bases Sifting & Classical Comparison",
+          operation: "Sifted Key = {a_i | basis(a_i) == basis(b_i)}",
+          log: "Alice and Bob comparing basis choices classically. Mismatched bases are discarded (~50% sifting rate expected). Retaining sifting matrix.",
+          threatLevel: "STABLE",
+          parameters: [
+            { label: "Raw key checked", value: "128 bits" },
+            { label: "Matching bases", value: "64 bits" },
+            { label: "Sifting rate", value: "50%" }
+          ]
+        };
+      case "analyze":
+        const highQber = displayedMetrics.qber > 0.11;
+        return {
+          title: "QDAE Intelligence Telemetry Analysis",
+          operation: "QBER = N_error / N_compare, Trust = f(QBER, Eve)",
+          log: highQber 
+            ? `ALERT: QBER is ${(displayedMetrics.qber * 100).toFixed(1)}% which exceeds the threshold! Intrusion detection flag raised.`
+            : `QBER checked at ${(displayedMetrics.qber * 100).toFixed(1)}%. Below protocol thresholds. Key integrity validated.`,
+          threatLevel: highQber ? "DANGER" : "STABLE",
+          parameters: [
+            { label: "Calculated QBER", value: `${(displayedMetrics.qber * 100).toFixed(1)}%` },
+            { label: "Trust Score", value: `${displayedMetrics.trust_score.toFixed(0)}%` },
+            { label: "Key Rate", value: (displayedMetrics.key_generation_rate || 0.45).toFixed(2) }
+          ]
+        };
+      case "result":
+        const secureSession = result?.metrics?.secure;
+        return {
+          title: "Cryptographic Key Delivery & AES Encrypt",
+          operation: secureSession ? "AES_Key = KDF(Sifted_Key) ➔ Encrypt(Payload)" : "Purge_Keys() ➔ Abort_Session()",
+          log: secureSession
+            ? "Session secure! Cryptographic keys successfully delivered and loaded into AES-256 GCM engine."
+            : "Session compromised! Key security compromised by eavesdropper. Session aborted and keys purged.",
+          threatLevel: secureSession ? "STABLE" : "DANGER",
+          parameters: [
+            { label: "Session status", value: secureSession ? "Secure" : "Compromised" },
+            { label: "Action taken", value: secureSession ? "Key Released" : "purged / Aborted" },
+            { label: "Payload encryption", value: secureSession ? "Active (AES)" : "Blocked" }
+          ]
+        };
+      default:
+        return {
+          title: "System Standby",
+          operation: "Idle State",
+          log: "Waiting to initialize protocol execution simulation.",
+          threatLevel: "STABLE",
+          parameters: []
+        };
+    }
+  }, [activeNode.id, protocolId, entropySeed, manipulation, displayedMetrics, result]);
+
   return (
     <div className={`rounded-xl border border-white/10 bg-[#060814] flex flex-col relative overflow-hidden transition-all duration-300 ${
-      isFullscreen ? "fixed inset-0 z-50 h-screen w-screen" : "h-[48vh] w-full min-h-[420px]"
+      isFullscreen ? "fixed inset-0 z-50 h-screen w-screen" : "h-[64vh] w-full min-h-[580px]"
     }`}>
       
       {/* 📋 Modern Header Bar (aligned to avoid absolute badge at top-left) */}
@@ -88,7 +195,7 @@ export default function QuantumScene({
             <span>PROT:</span> <span className="text-cyan-400 font-bold ml-1 uppercase">{protocolId}</span>
           </div>
           <div>
-            <span>ACTIVE:</span> <span className="text-white font-bold ml-1">{activeNode.label}</span>
+            <span>ACTIVE:</span> <span className="text-white font-bold ml-1">{activeNode.code}: {activeNode.label}</span>
           </div>
         </div>
 
@@ -100,7 +207,7 @@ export default function QuantumScene({
       </div>
 
       {/* 2D Flow Map Viewport */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black">
+      <div className="flex-1 flex flex-col justify-center items-center p-6 relative overflow-x-auto select-none bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-950/20 via-black to-black border-b border-white/5">
         
         {/* Background Grid Accent */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f293708_1px,transparent_1px),linear-gradient(to_bottom,#1f293708_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
@@ -122,7 +229,7 @@ export default function QuantumScene({
         </button>
 
         {/* [2D FLOW MAP LAYOUT] */}
-        <div className="flex items-center justify-between w-full max-w-6xl gap-2 mt-8 z-10">
+        <div className="flex items-center justify-between w-full max-w-6xl gap-2 mt-2 z-10">
           {PEG_NODES.map((node, index) => {
             const isActive = index === activeNodeIdx;
             const isCompleted = index < activeNodeIdx;
@@ -153,7 +260,7 @@ export default function QuantumScene({
                     }`}>{node.label}</span>
                   </div>
 
-                  {/* 📊 LCD Inset Content Panel (Guaranteed readability via dark backing) */}
+                  {/* 📊 LCD Inset Content Panel */}
                   <div className="flex-1 bg-black/80 rounded-lg p-2 my-2.5 flex flex-col justify-center border border-white/5 relative overflow-hidden min-h-[92px]">
                     
                     {/* M-01 Content */}
@@ -292,7 +399,7 @@ export default function QuantumScene({
                   </span>
                 </div>
 
-                {/* ⚡ Connector Line (Flex-grow element drawn between modules) */}
+                {/* ⚡ Connector Line */}
                 {nextNode && (
                   <div className="flex-1 h-[2px] min-w-[20px] bg-slate-800 relative">
                     {isActive && (
@@ -317,6 +424,57 @@ export default function QuantumScene({
               </React.Fragment>
             );
           })}
+        </div>
+      </div>
+
+      {/* 📋 Modern Diagnostics & Operations Console (Uses the empty space) */}
+      <div className="bg-[#03050c] border-b border-white/5 p-4 flex flex-col md:flex-row gap-4 text-[10px] min-h-[145px]">
+        {/* Column 1: Active State & Summary */}
+        <div className="flex-1 flex flex-col justify-between space-y-2 border-r border-white/5 pr-4">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono text-[8px]">{activeNode.code}</span>
+              <h4 className="text-white font-bold tracking-wide uppercase text-[11px]">{diagnosticsData.title}</h4>
+            </div>
+            <p className="text-slate-400 mt-2 text-[10px] leading-relaxed font-sans">{diagnosticsData.log}</p>
+          </div>
+          <div className="flex items-center gap-2 text-[9px] font-mono text-slate-500">
+            <span>Threat Level Assessment:</span>
+            <span className={`font-bold uppercase ${
+              diagnosticsData.threatLevel === "DANGER" ? "text-rose-500 animate-pulse" : "text-emerald-400"
+            }`}>{diagnosticsData.threatLevel}</span>
+          </div>
+        </div>
+
+        {/* Column 2: Operation & Math Formulas */}
+        <div className="flex-1 flex flex-col justify-between space-y-2 border-r border-white/5 pr-4">
+          <div>
+            <span className="text-slate-500 uppercase font-bold tracking-wider text-[8px]">Operation / Mathematical Formulation</span>
+            <div className="bg-black/45 rounded p-2.5 border border-white/5 font-mono text-slate-200 text-[10px] mt-2 select-text overflow-x-auto whitespace-nowrap">
+              {diagnosticsData.operation}
+            </div>
+          </div>
+          <p className="text-slate-500 text-[9px] leading-relaxed">
+            Every step represents a physical process or logic execution state within Q-SecCom's state machine.
+          </p>
+        </div>
+
+        {/* Column 3: Live Registers / Parameters list */}
+        <div className="w-full md:w-[220px] flex flex-col justify-between">
+          <div>
+            <span className="text-slate-500 uppercase font-bold tracking-wider text-[8px]">Hardware Registers</span>
+            <div className="space-y-1.5 mt-2">
+              {diagnosticsData.parameters.map((p, i) => (
+                <div key={i} className="flex justify-between border-b border-white/5 pb-1 font-mono text-[9.5px]">
+                  <span className="text-slate-400">{p.label}:</span>
+                  <span className="text-white font-bold">{p.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <span className="text-slate-500 text-[8px] text-right font-mono block w-full mt-2">
+            REF: PEG_PROTOCOL_INTELLIGENCE_ENGINE
+          </span>
         </div>
       </div>
 
