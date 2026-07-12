@@ -1,0 +1,46 @@
+{
+  "execution_id": "d63700b5-4b8e-4835-bc9a-394ef2f64883",
+  "experiment_id": "4d7599ef-ac03-45b8-a423-1cc6b243359b",
+  "started_at": "2026-07-12T13:26:23.120+00:00",
+  "completed_at": "2026-07-12T13:26:23.197+00:00",
+  "state_log": [
+    {
+      "state": "INITIALIZED",
+      "entered_at": "2026-07-12T13:26:23.120+00:00",
+      "duration_ms": 0.03,
+      "notes": ""
+    },
+    {
+      "state": "KEY_GENERATION",
+      "entered_at": "2026-07-12T13:26:23.120+00:00",
+      "duration_ms": 0.08,
+      "notes": ""
+    },
+    {
+      "state": "ENCODING",
+      "entered_at": "2026-07-12T13:26:23.120+00:00",
+      "duration_ms": 0.01,
+      "notes": ""
+    },
+    {
+      "state": "TRANSMISSION",
+      "entered_at": "2026-07-12T13:26:23.120+00:00",
+      "duration_ms": 0.03,
+      "notes": ""
+    },
+    {
+      "state": "VERIFICATION",
+      "entered_at": "2026-07-12T13:26:23.120+00:00",
+      "duration_ms": 0.04,
+      "notes": ""
+    },
+    {
+      "state": "COMPLETED",
+      "entered_at": "2026-07-12T13:26:23.120+00:00",
+      "duration_ms": 0.0,
+      "notes": "Session verified successfully"
+    }
+  ],
+  "aborted": false,
+  "duration_ms": 0.27
+}

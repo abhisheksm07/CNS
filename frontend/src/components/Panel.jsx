@@ -1,4 +1,6 @@
-export default function Panel({ children, className = "", title, icon: Icon }) {
+import React from "react";
+
+export default React.memo(function Panel({ children, className = "", title, icon: Icon }) {
   return (
     <section className={`glass neon-border rounded-lg ${className}`}>
       {title && (
@@ -10,4 +12,4 @@ export default function Panel({ children, className = "", title, icon: Icon }) {
       {children}
     </section>
   );
-}
+});

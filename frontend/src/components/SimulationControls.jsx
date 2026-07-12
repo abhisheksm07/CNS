@@ -51,6 +51,7 @@ export default function SimulationControls({
         </span>
         <input type="range" min="0.5" max="3" step="0.1" value={speed} onChange={(event) => setSpeed(Number(event.target.value))} className="w-full accent-cyanline" />
       </label>
+      <p className="mt-2 text-[9px] text-slate-600">Shortcuts: Space=Play/Pause, ←→=Step, R=Reset, F=Fullscreen</p>
     </div>
   );
 }

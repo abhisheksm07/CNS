@@ -1,0 +1,534 @@
+{
+  "result_id": "93438c33-3829-43de-ace6-318fb4141077",
+  "execution_id": "3d63f803-4f56-42e3-b483-cbff385d64bd",
+  "experiment_id": "3067e2e7-9309-4d3a-be3b-53bd6cc99da9",
+  "metrics": {
+    "protocol_name": "BB84 Protocol",
+    "protocol_id": "bb84",
+    "qber": 0.0,
+    "basis_match_rate": 0.458,
+    "discard_rate": 0.542,
+    "key_generation_rate": 0.229,
+    "raw_bits": 48,
+    "sifted_bits": 22,
+    "final_key_bits": 11,
+    "attack_detected": false,
+    "attack_detection_score": 1.0,
+    "security_score": 100.0,
+    "trust_score": 100.0,
+    "execution_time_ms": 0.3,
+    "communication_overhead": 1.0,
+    "noise_resilience": 0.55,
+    "recommended_use_case": "general purpose"
+  },
+  "transmission": {
+    "original": "Vault unlock passcode seed alpha.",
+    "encrypted": "Kdd+skMRNlLVQ098u/3MxdniNl6iBJkbZI7fRQ9l4dxzdQ9fn+xkUYaP+MeUsw9t",
+    "iv": "YuuRC9ju3qgc+dqcs1Y9QQ==",
+    "decrypted": "Vault unlock passcode seed alpha.",
+    "sharedSecret": "a333bb3af1c6201c80a4da15d4d224bf11c209d4e737c22d4ca90f02e2120c71",
+    "alicePublic": "a696508a9ac59c26b694305cefa0f06e",
+    "bobPublic": "9937629a628a11b06a4c1559dab88b48",
+    "crc": "43AC8855",
+    "receivedCrc": "43AC8855",
+    "crcValid": true,
+    "aesBits": 256,
+    "intercepted": false
+  },
+  "quantum_state": {
+    "qber": 0.0,
+    "basis_match_rate": 0.458,
+    "attack_detected": false
+  },
+  "analytics": {
+    "txId": "pef-bb84",
+    "metrics": {
+      "qber": 0.0,
+      "entropy": 3.824,
+      "entropyDrift": 0.519,
+      "coherence": 0.955,
+      "network": {
+        "jitter": 0.046,
+        "delay_variance": 0.017,
+        "retransmissions": 0
+      }
+    },
+    "intelligence": {
+      "trustScore": 79.1,
+      "threatLevel": "ELEVATED",
+      "inference": {
+        "type": "MITM / TAMPER",
+        "confidence": 0.45,
+        "diagnosis": "Payload integrity mismatch or entropy drift detected. Probable data manipulation."
+      }
+    },
+    "protocol_metrics": {
+      "protocol_name": "BB84 Protocol",
+      "protocol_id": "bb84",
+      "qber": 0.0,
+      "basis_match_rate": 0.458,
+      "discard_rate": 0.542,
+      "key_generation_rate": 0.229,
+      "raw_bits": 48,
+      "sifted_bits": 22,
+      "final_key_bits": 11,
+      "attack_detected": false,
+      "attack_detection_score": 1.0,
+      "security_score": 100.0,
+      "trust_score": 100.0,
+      "execution_time_ms": 0.3,
+      "communication_overhead": 1.0,
+      "noise_resilience": 0.55,
+      "recommended_use_case": "general purpose"
+    }
+  },
+  "explanation": {
+    "protocol": "BB84 Protocol",
+    "protocol_note": "BB84 requires approximately 50% of transmitted bits to be discarded after basis reconciliation. This is expected behavior, not inefficiency \u2014 the discarded bits provide no key material but their statistical properties are used to detect eavesdropping.",
+    "total_rounds": 48,
+    "kept_rounds": 22,
+    "discarded_rounds": 26,
+    "qber_observed": 0.0,
+    "qber_threshold": 0.11,
+    "threshold_source": "bb84.json \u2192 qber_threshold",
+    "security_conclusion": "SECURE",
+    "action_taken": "Key accepted. Secure channel established.",
+    "security_impact": "QBER = 0.0% is within the acceptable threshold of 11.0%. No statistically significant disturbance detected.",
+    "suggested_improvement": "BB84 is well-suited for this channel condition. No change recommended.",
+    "decisions": [
+      {
+        "round": 0,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 1,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 2,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 3,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 4,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 5,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 6,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 7,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 8,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 9,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 10,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 11,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 12,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 13,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 14,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 15,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 16,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 17,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 18,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 19,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 20,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 21,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 22,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 23,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 24,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 25,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 26,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 27,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 28,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 29,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 30,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 31,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 32,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 33,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 34,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 35,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 36,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 37,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 38,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 39,
+        "sender_basis": "x",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Diagonal (\u00d7) \u2260 Rectilinear (+)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 40,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 41,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 0,
+        "measured_bit": 0,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 42,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 43,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 0,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 44,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 45,
+        "sender_basis": "+",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "DISCARDED",
+        "reason": "Basis mismatch (Rectilinear (+) \u2260 Diagonal (\u00d7)). Receiver's measurement outcome is statistically random and carries no key information. Bit discarded per 'matching_basis_only' policy (from bb84.json \u2192 discard_policy)."
+      },
+      {
+        "round": 46,
+        "sender_basis": "+",
+        "receiver_basis": "+",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Rectilinear (+) = Rectilinear (+)). Measurement is deterministic. Bit retained for key material."
+      },
+      {
+        "round": 47,
+        "sender_basis": "x",
+        "receiver_basis": "x",
+        "original_bit": 1,
+        "measured_bit": 1,
+        "action": "KEPT",
+        "reason": "Bases matched (Diagonal (\u00d7) = Diagonal (\u00d7)). Measurement is deterministic. Bit retained for key material."
+      }
+    ]
+  },
+  "created_at": "2026-07-12T13:26:30.333+00:00"
+}

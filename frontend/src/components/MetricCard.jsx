@@ -1,6 +1,7 @@
+import React from "react";
 import { motion } from "framer-motion";
 
-export default function MetricCard({ label, value, tone = "cyan", suffix = "" }) {
+const MetricCardInner = ({ label, value, tone = "cyan", suffix = "" }) => {
   const tones = {
     cyan: "text-cyanline shadow-neon",
     violet: "text-violetline shadow-violet",
@@ -18,4 +19,6 @@ export default function MetricCard({ label, value, tone = "cyan", suffix = "" })
       </p>
     </motion.div>
   );
-}
+};
+
+export default React.memo(MetricCardInner);

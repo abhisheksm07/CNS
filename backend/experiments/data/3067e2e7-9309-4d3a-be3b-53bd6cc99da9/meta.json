@@ -1,0 +1,15 @@
+{
+  "experiment_id": "3067e2e7-9309-4d3a-be3b-53bd6cc99da9",
+  "name": "Exp-WDCIU",
+  "protocol_id": "bb84",
+  "scenario_id": "custom",
+  "config": {
+    "message": "Vault unlock passcode seed alpha.",
+    "attack": "none",
+    "noise_level": 0.2,
+    "key_length": 48
+  },
+  "created_at": "2026-07-12T13:26:30.250+00:00",
+  "tags": [],
+  "status": "completed"
+}
