@@ -15,15 +15,15 @@ const COLORS = {
   trace: "#1e293b",        // Dark motherboard trace color
 };
 
-// Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes on the 3D motherboard
+// Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes in 3D space (X, Y, Z)
 const PEG_NODES = [
-  { id: "init", label: "M-01: Init Specs", x: -2.6, y: 1.1, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
-  { id: "key", label: "M-02: Key Gen", x: -2.6, y: 0.0, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
-  { id: "encode", label: "M-03: Encoding", x: -2.6, y: -1.1, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
-  { id: "channel", label: "M-04: Q-Channel", x: 0.0, y: 0.0, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
-  { id: "verify", label: "M-05: Verification", x: 2.6, y: -1.1, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
-  { id: "analyze", label: "M-06: QDAE Analyser", x: 2.6, y: 0.0, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
-  { id: "result", label: "M-07: Deliver Key", x: 2.6, y: 1.1, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
+  { id: "init", label: "M-01: Init Specs", x: -2.4, y: 1.0, z: 0.8, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
+  { id: "key", label: "M-02: Key Gen", x: -2.4, y: 0.0, z: -0.8, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
+  { id: "encode", label: "M-03: Encoding", x: -2.4, y: -1.0, z: 0.8, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
+  { id: "channel", label: "M-04: Q-Channel", x: 0.0, y: 0.0, z: 0.0, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
+  { id: "verify", label: "M-05: Verification", x: 2.4, y: -1.0, z: -0.8, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
+  { id: "analyze", label: "M-06: QDAE Analyser", x: 2.4, y: 0.0, z: 0.8, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
+  { id: "result", label: "M-07: Deliver Key", x: 2.4, y: 1.0, z: -0.8, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
 ];
 
 function getActiveNodeIndex(activeStepId) {
@@ -42,66 +42,79 @@ function getPacketColor(activeNodeIdx) {
   return "#f59e0b"; // Gold/Orange (Final release / AES ciphertext payload)
 }
 
-// ────────── 3D MOTHERBOARD CHIP SOCKET BASE ───────────────────────────────────
+// ────────── 3D SCENIC SCAFFOLD CAGE ──────────────────────────────────────────
 
-function CircuitBoard() {
+function CircuitScaffolding() {
   return (
-    <group position={[0, 0, -0.32]}>
-      {/* Thick Motherboard physical slab */}
-      <mesh>
-        <boxGeometry args={[7.8, 4.4, 0.16]} />
-        <meshStandardMaterial color="#060914" roughness={0.7} metalness={0.8} />
-      </mesh>
-      
-      {/* Decorative gold circuitry grid lines */}
-      <mesh position={[0, 0, 0.082]}>
-        <boxGeometry args={[7.6, 4.2, 0.005]} />
-        <meshStandardMaterial color="#b59410" wireframe transparent opacity={0.1} />
+    <group>
+      {/* 3D structural bounding box cage to anchor the space layout */}
+      <mesh position={[0, 0, 0]}>
+        <boxGeometry args={[6.2, 3.2, 2.2]} />
+        <meshStandardMaterial color="#0f172a" wireframe transparent opacity={0.06} />
       </mesh>
     </group>
   );
 }
 
+// ────────── 3D CYLINDER CONNECTOR FOR SPATIAL DATA BUS ───────────────────────
+
+function Connector3D({ start, end, active, color }) {
+  const meshRef = useRef();
+
+  useEffect(() => {
+    if (meshRef.current) {
+      const vStart = new THREE.Vector3(...start);
+      const vEnd = new THREE.Vector3(...end);
+      const direction = new THREE.Vector3().subVectors(vEnd, vStart);
+      const length = direction.length();
+      
+      const up = new THREE.Vector3(0, 1, 0);
+      const quaternion = new THREE.Quaternion().setFromUnitVectors(up, direction.clone().normalize());
+      
+      meshRef.current.position.copy(vStart.clone().add(direction.clone().multiplyScalar(0.5)));
+      meshRef.current.quaternion.copy(quaternion);
+      meshRef.current.scale.set(1, length, 1);
+    }
+  }, [start, end]);
+
+  return (
+    <mesh ref={meshRef}>
+      <cylinderGeometry args={[0.016, 0.016, 1, 8]} />
+      <meshStandardMaterial
+        color={color}
+        emissive={color}
+        emissiveIntensity={active ? 2.5 : 0.05}
+        roughness={0.2}
+        metalness={0.8}
+      />
+    </mesh>
+  );
+}
+
 function CircuitTraces({ activeNodeIdx }) {
-  // Wires routing segments (Init -> Key -> Encode -> Channel -> Verify -> QDAE -> Result)
+  // Routes data flows dynamically in 3D: M-01 -> M-02 -> M-03 -> M-04 -> M-05 -> M-06 -> M-07
   const traces = useMemo(() => [
-    { start: [-2.6, 1.1, 0], end: [-2.6, 0.0, 0], activeIdx: 1 },
-    { start: [-2.6, 0.0, 0], end: [-2.6, -1.1, 0], activeIdx: 2 },
-    { start: [-2.6, -1.1, 0], end: [0.0, -1.1, 0], activeIdx: 3 },
-    { start: [0.0, -1.1, 0], end: [0.0, 0.0, 0], activeIdx: 3 },
-    { start: [0.0, 0.0, 0], end: [0.0, -1.1, 0], activeIdx: 4 },
-    { start: [0.0, -1.1, 0], end: [2.6, -1.1, 0], activeIdx: 4 },
-    { start: [2.6, -1.1, 0], end: [2.6, 0.0, 0], activeIdx: 5 },
-    { start: [2.6, 0.0, 0], end: [2.6, 1.1, 0], activeIdx: 6 },
+    { start: [-2.4, 1.0, 0.8], end: [-2.4, 0.0, -0.8], activeIdx: 1 },
+    { start: [-2.4, 0.0, -0.8], end: [-2.4, -1.0, 0.8], activeIdx: 2 },
+    { start: [-2.4, -1.0, 0.8], end: [0.0, 0.0, 0.0], activeIdx: 3 },
+    { start: [0.0, 0.0, 0.0], end: [2.4, -1.0, -0.8], activeIdx: 4 },
+    { start: [2.4, -1.0, -0.8], end: [2.4, 0.0, 0.8], activeIdx: 5 },
+    { start: [2.4, 0.0, 0.8], end: [2.4, 1.0, -0.8], activeIdx: 6 },
   ], []);
 
   return (
-    <group position={[0, 0, -0.22]}>
+    <group>
       {traces.map((t, idx) => {
         const isActive = activeNodeIdx >= t.activeIdx;
         const color = isActive ? getPacketColor(t.activeIdx) : COLORS.trace;
-        
-        const dx = t.end[0] - t.start[0];
-        const dy = t.end[1] - t.start[1];
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        const cx = (t.start[0] + t.end[0]) / 2;
-        const cy = (t.start[1] + t.end[1]) / 2;
-        const angle = Math.atan2(dy, dx);
-
         return (
-          <group key={idx} position={[cx, cy, 0]} rotation={[0, 0, angle]}>
-            {/* 3D Wires */}
-            <mesh>
-              <cylinderGeometry args={[0.016, 0.016, dist, 8]} />
-              <meshStandardMaterial
-                color={color}
-                emissive={color}
-                emissiveIntensity={isActive ? 3.0 : 0.1}
-                roughness={0.2}
-                metalness={0.9}
-              />
-            </mesh>
-          </group>
+          <Connector3D
+            key={idx}
+            start={t.start}
+            end={t.end}
+            active={isActive}
+            color={color}
+          />
         );
       })}
     </group>
@@ -119,56 +132,30 @@ function DataTracePacket({ activeNodeIdx, progress, isIdle }) {
       return;
     }
 
-    let startX = -2.6, startY = 1.1;
-    let endX = -2.6, endY = 1.1;
+    const startNode = PEG_NODES[activeNodeIdx === 0 ? 0 : activeNodeIdx - 1];
+    const endNode = PEG_NODES[activeNodeIdx];
+    
+    // In step 0, flow from Execution Core to InitSpecs
+    const startX = activeNodeIdx === 0 ? 0.0 : startNode.x;
+    const startY = activeNodeIdx === 0 ? 1.25 : startNode.y;
+    const startZ = activeNodeIdx === 0 ? -0.16 : startNode.z;
+
+    const endX = endNode.x;
+    const endY = endNode.y;
+    const endZ = endNode.z;
+
     const p = progress / 100;
-
-    if (activeNodeIdx === 0) {
-      startX = 0.0; startY = 1.3;
-      endX = -2.6; endY = 1.1;
-    } else if (activeNodeIdx === 1) {
-      startX = -2.6; startY = 1.1;
-      endX = -2.6; endY = 0.0;
-    } else if (activeNodeIdx === 2) {
-      startX = -2.6; startY = 0.0;
-      endX = -2.6; endY = -1.1;
-    } else if (activeNodeIdx === 3) {
-      if (p < 0.5) {
-        const subP = p * 2;
-        packetRef.current.position.set(-2.6 + 2.6 * subP, -1.1, -0.05);
-        return;
-      } else {
-        const subP = (p - 0.5) * 2;
-        packetRef.current.position.set(0.0, -1.1 + 1.1 * subP, -0.05);
-        return;
-      }
-    } else if (activeNodeIdx === 4) {
-      if (p < 0.5) {
-        const subP = p * 2;
-        packetRef.current.position.set(0.0, 0.0 - 1.1 * subP, -0.05);
-        return;
-      } else {
-        const subP = (p - 0.5) * 2;
-        packetRef.current.position.set(0.0 + 2.6 * subP, -1.1, -0.05);
-        return;
-      }
-    } else if (activeNodeIdx === 5) {
-      startX = 2.6; startY = -1.1;
-      endX = 2.6; endY = 0.0;
-    } else if (activeNodeIdx === 6) {
-      startX = 2.6; startY = 0.0;
-      endX = 2.6; endY = 1.1;
-    }
-
     const currentX = startX + (endX - startX) * p;
     const currentY = startY + (endY - startY) * p;
-    packetRef.current.position.set(currentX, currentY, -0.05);
+    const currentZ = startZ + (endZ - startZ) * p;
+
+    packetRef.current.position.set(currentX, currentY, currentZ);
   });
 
   const packetColor = getPacketColor(activeNodeIdx);
 
   return (
-    <mesh ref={packetRef} position={[-999, -999, -0.05]}>
+    <mesh ref={packetRef} position={[-999, -999, 0]}>
       <sphereGeometry args={[0.09, 16, 16]} />
       <meshStandardMaterial color={packetColor} emissive={packetColor} emissiveIntensity={3.5} roughness={0.1} />
     </mesh>
@@ -177,7 +164,7 @@ function DataTracePacket({ activeNodeIdx, progress, isIdle }) {
 
 // ────────── SOLID 3D CHIP SOCKETS (COMPUTE MODULE MODULES) ───────────────────
 
-function ProcessingChip({ label, x, y, active, completed, children }) {
+function ProcessingChip({ label, x, y, z, active, completed, children }) {
   const capRef = useRef();
   
   useFrame(({ clock }) => {
@@ -193,7 +180,7 @@ function ProcessingChip({ label, x, y, active, completed, children }) {
   const activeColor = active ? COLORS.active : completed ? COLORS.completed : COLORS.inactive;
 
   return (
-    <group position={[x, y, -0.16]}>
+    <group position={[x, y, z]}>
       {/* Solid 3D Silicon Block */}
       <mesh>
         <boxGeometry args={[1.08, 0.94, 0.16]} />
@@ -445,7 +432,7 @@ function SiftingGrid({ active }) {
           <boxGeometry args={[0.08, 0.06, 0.04]} />
           <meshStandardMaterial color={active ? "#ef4444" : COLORS.inactive} emissive={active ? "#ef4444" : "#000000"} />
         </mesh>
-        <mesh position={[2.6 * 0.08, 0, 0]}>
+        <mesh position={[0.24, 0, 0]}>
           <boxGeometry args={[0.08, 0.06, 0.04]} />
           <meshStandardMaterial color={active ? COLORS.completed : COLORS.inactive} emissive={active ? COLORS.completed : "#000000"} />
         </mesh>
@@ -589,57 +576,63 @@ function ExecutionCore({ active, activeNodeIdx, protocolId }) {
   const laserRef = useRef();
 
   const activeNode = PEG_NODES[activeNodeIdx] || PEG_NODES[0];
-  const dx = activeNode.x - 0.0;
-  const dy = activeNode.y - 1.25;
-  const dist = Math.sqrt(dx * dx + dy * dy);
-  const angle = Math.atan2(dy, dx);
+  const vStart = useMemo(() => new THREE.Vector3(0.0, 1.25, -0.16), []);
 
   useFrame(({ clock }) => {
     if (laserRef.current && active) {
       laserRef.current.material.opacity = 0.45 + Math.sin(clock.getElapsedTime() * 8) * 0.25;
+      
+      const vEnd = new THREE.Vector3(activeNode.x, activeNode.y, activeNode.z);
+      const direction = new THREE.Vector3().subVectors(vEnd, vStart);
+      const length = direction.length();
+      
+      const up = new THREE.Vector3(0, 1, 0);
+      const quaternion = new THREE.Quaternion().setFromUnitVectors(up, direction.clone().normalize());
+      
+      laserRef.current.position.copy(vStart.clone().add(direction.clone().multiplyScalar(0.5)));
+      laserRef.current.quaternion.copy(quaternion);
+      laserRef.current.scale.set(1, length, 1);
     }
   });
 
   return (
-    <group position={[0.0, 1.25, -0.16]}>
+    <group>
       {/* 3D Controller Main Tower Body */}
-      <mesh>
-        <boxGeometry args={[1.6, 0.54, 0.16]} />
-        <meshStandardMaterial color="#0c1126" roughness={0.4} metalness={0.9} />
-      </mesh>
-      <mesh position={[0, 0, 0.082]}>
-        <boxGeometry args={[1.56, 0.5, 0.01]} />
-        <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} wireframe />
-      </mesh>
+      <group position={[0.0, 1.25, -0.16]}>
+        <mesh>
+          <boxGeometry args={[1.6, 0.54, 0.16]} />
+          <meshStandardMaterial color="#0c1126" roughness={0.4} metalness={0.9} />
+        </mesh>
+        <mesh position={[0, 0, 0.082]}>
+          <boxGeometry args={[1.56, 0.5, 0.01]} />
+          <meshStandardMaterial color={active ? COLORS.active : COLORS.inactive} wireframe />
+        </mesh>
 
-      {/* Screen interface overlays */}
-      <group position={[0, 0, 0.09]}>
-        <Text position={[0, 0.14, 0]} fontSize={0.065} color="#94a3b8">
-          [Q-SECCOM EXECUTION CONTROL]
-        </Text>
-        <Text position={[0, 0.01, 0]} fontSize={0.068} color="#ffffff">
-          {`ENGINE: ${active ? "RUNNING" : "STANDBY"}`}
-        </Text>
-        <Text position={[0, -0.12, 0]} fontSize={0.064} color={active ? COLORS.active : "#475569"}>
-          {`ACTIVE MODULE: ${protocolId.toUpperCase()}`}
-        </Text>
+        <group position={[0, 0, 0.09]}>
+          <Text position={[0, 0.14, 0]} fontSize={0.065} color="#94a3b8">
+            [Q-SECCOM EXECUTION CONTROL]
+          </Text>
+          <Text position={[0, 0.01, 0]} fontSize={0.068} color="#ffffff">
+            {`ENGINE: ${active ? "RUNNING" : "STANDBY"}`}
+          </Text>
+          <Text position={[0, -0.12, 0]} fontSize={0.064} color={active ? COLORS.active : "#475569"}>
+            {`ACTIVE MODULE: ${protocolId.toUpperCase()}`}
+          </Text>
+        </group>
       </group>
 
-      {/* Solid 3D Laser Beam Conduit */}
+      {/* Solid 3D Laser Beam Conduit in 3D */}
       {active && (
-        <group position={[0, 0, 0.02]} rotation={[0, 0, angle]}>
-          <mesh position={[dist / 2, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.016, 0.016, dist, 8]} />
-            <meshStandardMaterial
-              ref={laserRef}
-              color={COLORS.active}
-              emissive={COLORS.active}
-              emissiveIntensity={3.0}
-              transparent
-              opacity={0.6}
-            />
-          </mesh>
-        </group>
+        <mesh ref={laserRef}>
+          <cylinderGeometry args={[0.014, 0.014, 1, 8]} />
+          <meshStandardMaterial
+            color={COLORS.active}
+            emissive={COLORS.active}
+            emissiveIntensity={3.0}
+            transparent
+            opacity={0.65}
+          />
+        </mesh>
       )}
     </group>
   );
@@ -769,8 +762,8 @@ export default function QuantumScene({
           <Stars radius={25} depth={15} count={800} factor={2} saturation={0.5} fade speed={1} />
           <Sparkles count={30} scale={[6, 1.8, 1.8]} size={1.8} speed={0.4} color={COLORS.active} opacity={0.6} />
 
-          {/* 💻 Solid 3D Motherboard Circuit & Processing cards */}
-          <CircuitBoard />
+          {/* 💻 Solid 3D Scaffolding Scaffold Frame & Circuit buses */}
+          <CircuitScaffolding />
           <CircuitTraces activeNodeIdx={activeNodeIdx} />
           
           {/* Dataflow Packet */}
@@ -782,8 +775,9 @@ export default function QuantumScene({
           {/* M-01: Init Specs Node */}
           <ProcessingChip
             label="M-01: Init Specs"
-            x={-2.6}
-            y={1.1}
+            x={-2.4}
+            y={1.0}
+            z={0.8}
             active={activeNodeIdx === 0}
             completed={activeNodeIdx > 0}
           >
@@ -793,8 +787,9 @@ export default function QuantumScene({
           {/* M-02: Key Gen Node */}
           <ProcessingChip
             label="M-02: Key Gen"
-            x={-2.6}
+            x={-2.4}
             y={0.0}
+            z={-0.8}
             active={activeNodeIdx === 1}
             completed={activeNodeIdx > 1}
           >
@@ -804,8 +799,9 @@ export default function QuantumScene({
           {/* M-03: Encoding Node */}
           <ProcessingChip
             label="M-03: Encoding"
-            x={-2.6}
-            y={-1.1}
+            x={-2.4}
+            y={-1.0}
+            z={0.8}
             active={activeNodeIdx === 2}
             completed={activeNodeIdx > 2}
           >
@@ -817,6 +813,7 @@ export default function QuantumScene({
             label="M-04: Q-Channel"
             x={0.0}
             y={0.0}
+            z={0.0}
             active={activeNodeIdx === 3}
             completed={activeNodeIdx > 3}
           >
@@ -827,8 +824,9 @@ export default function QuantumScene({
           {/* M-05: Verification Node */}
           <ProcessingChip
             label="M-05: Verification"
-            x={2.6}
-            y={-1.1}
+            x={2.4}
+            y={-1.0}
+            z={-0.8}
             active={activeNodeIdx === 4}
             completed={activeNodeIdx > 4}
           >
@@ -838,8 +836,9 @@ export default function QuantumScene({
           {/* M-06: QDAE Analysis Node */}
           <ProcessingChip
             label="M-06: QDAE Analyser"
-            x={2.6}
+            x={2.4}
             y={0.0}
+            z={0.8}
             active={activeNodeIdx === 5}
             completed={activeNodeIdx > 5}
           >
@@ -849,8 +848,9 @@ export default function QuantumScene({
           {/* M-07: Deliver Key Node */}
           <ProcessingChip
             label="M-07: Deliver Key"
-            x={2.6}
-            y={1.1}
+            x={2.4}
+            y={1.0}
+            z={-0.8}
             active={activeNodeIdx === 6}
             completed={activeNodeIdx > 6}
           >
