@@ -760,9 +760,11 @@ export default function QuantumScene({
       {/* Canvas Viewport */}
       <div className={isFullscreen ? "relative h-screen w-screen" : "relative h-[48vh] w-full min-h-[420px]"}>
         <Canvas camera={{ position: [0, 0, 4.2], fov: 52 }}>
-          <color attach="background" args={["#02040a"]} />
-          <ambientLight intensity={0.28} />
-          <pointLight position={[0, 4, 3]} intensity={8} color={COLORS.active} />
+          <color attach="background" args={["#060814"]} />
+          <ambientLight intensity={0.88} />
+          <pointLight position={[-2, 3, 2]} intensity={18} color="#ffffff" />
+          <pointLight position={[2, 3, 2]} intensity={18} color={COLORS.active} />
+          <directionalLight position={[0, 5, 4]} intensity={2.5} color="#ffffff" />
           
           <Stars radius={25} depth={15} count={800} factor={2} saturation={0.5} fade speed={1} />
           <Sparkles count={30} scale={[6, 1.8, 1.8]} size={1.8} speed={0.4} color={COLORS.active} opacity={0.6} />
