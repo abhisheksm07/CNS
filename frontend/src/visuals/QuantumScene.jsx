@@ -20,13 +20,13 @@ const COLORS = {
 
 // Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes
 const PEG_NODES = [
-  { id: "init", label: "Init Specs", x: -3.5, stepRange: [0, 0] },
-  { id: "key", label: "Key Gen", x: -2.3, stepRange: [1, 2] },
-  { id: "encode", label: "Encoding", x: -1.1, stepRange: [3, 4] },
-  { id: "channel", label: "Channel Node", x: 0.1, stepRange: [5, 6] },
-  { id: "verify", label: "Verification", x: 1.3, stepRange: [7, 8] },
-  { id: "analyze", label: "QDAE Analysis", x: 2.5, stepRange: [9, 9] },
-  { id: "result", label: "Deliver Result", x: 3.7, stepRange: [10, 10] },
+  { id: "init", label: "Init Specs", x: -3.5, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
+  { id: "key", label: "Key Gen", x: -2.3, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
+  { id: "encode", label: "Encoding", x: -1.1, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
+  { id: "channel", label: "Channel Node", x: 0.1, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
+  { id: "verify", label: "Verification", x: 1.3, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
+  { id: "analyze", label: "QDAE Analysis", x: 2.5, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
+  { id: "result", label: "Deliver Result", x: 3.7, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
 ];
 
 function getActiveNodeIndex(activeStepId) {
@@ -482,6 +482,11 @@ export default function QuantumScene({
               >
                 <span className="font-mono text-[9px] text-slate-500">M-0{index + 1}</span>
                 <span className="font-bold mt-0.5 truncate uppercase">{node.label}</span>
+                <p className={`text-[9px] mt-1 leading-normal ${
+                  active ? "text-slate-200" : "text-slate-500"
+                }`}>
+                  {node.description}
+                </p>
               </button>
             );
           })}
