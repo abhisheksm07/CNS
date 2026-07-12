@@ -15,15 +15,15 @@ const COLORS = {
   trace: "#475569",        // Brighter slate trace color for visibility
 };
 
-// Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes aligned in serial 3D space
+// Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes aligned linearly at Z = 0
 const PEG_NODES = [
-  { id: "init", label: "M-01: Init Specs", x: -3.3, y: 0.0, z: 0.4, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
-  { id: "key", label: "M-02: Key Gen", x: -2.2, y: 0.0, z: -0.4, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
-  { id: "encode", label: "M-03: Encoding", x: -1.1, y: 0.0, z: 0.4, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
-  { id: "channel", label: "M-04: Q-Channel", x: 0.0, y: 0.0, z: -0.4, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
-  { id: "verify", label: "M-05: Verification", x: 1.1, y: 0.0, z: 0.4, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
-  { id: "analyze", label: "M-06: QDAE Analyser", x: 2.2, y: 0.0, z: -0.4, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
-  { id: "result", label: "M-07: Deliver Key", x: 3.3, y: 0.0, z: 0.4, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
+  { id: "init", label: "M-01: Init Specs", x: -3.3, y: 0.0, z: 0.0, stepRange: [0, 0], description: "Loads specs and runs pre-execution validation." },
+  { id: "key", label: "M-02: Key Gen", x: -2.2, y: 0.0, z: 0.0, stepRange: [1, 2], description: "Prepares random key bits and basis selections." },
+  { id: "encode", label: "M-03: Encoding", x: -1.1, y: 0.0, z: 0.0, stepRange: [3, 4], description: "Maps key bits onto physical quantum polarization states." },
+  { id: "channel", label: "M-04: Q-Channel", x: 0.0, y: 0.0, z: 0.0, stepRange: [5, 6], description: "Transmits states through fiber with active interference." },
+  { id: "verify", label: "M-05: Verification", x: 1.1, y: 0.0, z: 0.0, stepRange: [7, 8], description: "Sifts matching bases and estimates observed channel QBER." },
+  { id: "analyze", label: "M-06: QDAE Analyser", x: 2.2, y: 0.0, z: 0.0, stepRange: [9, 9], description: "Computes session trust score and advisory recommendations." },
+  { id: "result", label: "M-07: Deliver Key", x: 3.3, y: 0.0, z: 0.0, stepRange: [10, 10], description: "Releases final cryptographic key or aborts transmission." },
 ];
 
 function getActiveNodeIndex(activeStepId) {
@@ -94,12 +94,12 @@ function Connector3D({ start, end, active, color }) {
 function CircuitTraces({ activeNodeIdx }) {
   // Routes data flows sequentially in 3D: M-01 -> M-02 -> M-03 -> M-04 -> M-05 -> M-06 -> M-07
   const traces = useMemo(() => [
-    { start: [-3.3, 0.0, 0.4], end: [-2.2, 0.0, -0.4], activeIdx: 1 },
-    { start: [-2.2, 0.0, -0.4], end: [-1.1, 0.0, 0.4], activeIdx: 2 },
-    { start: [-1.1, 0.0, 0.4], end: [0.0, 0.0, -0.4], activeIdx: 3 },
-    { start: [0.0, 0.0, -0.4], end: [1.1, 0.0, 0.4], activeIdx: 4 },
-    { start: [1.1, 0.0, 0.4], end: [2.2, 0.0, -0.4], activeIdx: 5 },
-    { start: [2.2, 0.0, -0.4], end: [3.3, 0.0, 0.4], activeIdx: 6 },
+    { start: [-3.3, 0.0, 0.0], end: [-2.2, 0.0, 0.0], activeIdx: 1 },
+    { start: [-2.2, 0.0, 0.0], end: [-1.1, 0.0, 0.0], activeIdx: 2 },
+    { start: [-1.1, 0.0, 0.0], end: [0.0, 0.0, 0.0], activeIdx: 3 },
+    { start: [0.0, 0.0, 0.0], end: [1.1, 0.0, 0.0], activeIdx: 4 },
+    { start: [1.1, 0.0, 0.0], end: [2.2, 0.0, 0.0], activeIdx: 5 },
+    { start: [2.2, 0.0, 0.0], end: [3.3, 0.0, 0.0], activeIdx: 6 },
   ], []);
 
   return (
@@ -181,14 +181,20 @@ function ProcessingChip({ label, x, y, z, active, completed, children }) {
 
   return (
     <group position={[x, y, z]}>
-      {/* Solid 3D Silicon Block - Shiny metallic dark slate */}
+      {/* Solid 3D Wafer Block - Bright Metallic Silver Plate */}
       <mesh>
         <boxGeometry args={[1.08, 0.94, 0.16]} />
-        <meshStandardMaterial color="#2d3748" roughness={0.2} metalness={0.8} />
+        <meshStandardMaterial color="#cbd5e1" roughness={0.1} metalness={0.9} />
       </mesh>
 
-      {/* Glowing 3D socket outline cover - Visible slate blue */}
+      {/* Dark LCD screen inset in the center of the silver plate for contrast */}
       <mesh position={[0, 0, 0.082]}>
+        <planeGeometry args={[0.98, 0.84]} />
+        <meshStandardMaterial color="#020617" roughness={0.1} metalness={0.9} />
+      </mesh>
+
+      {/* Glowing 3D socket outline cover */}
+      <mesh position={[0, 0, 0.084]}>
         <boxGeometry args={[1.04, 0.9, 0.01]} />
         <meshStandardMaterial color="#475569" roughness={0.4} metalness={0.9} wireframe />
       </mesh>
@@ -204,8 +210,8 @@ function ProcessingChip({ label, x, y, z, active, completed, children }) {
         {children}
       </group>
 
-      {/* 3D Floating Title label */}
-      <Text position={[0, -0.36, 0.1]} fontSize={0.07} color={active ? "#ffffff" : "#cbd5e1"}>
+      {/* 3D Floating Title label - Bold bright white */}
+      <Text position={[0, -0.36, 0.1]} fontSize={0.07} color={active ? "#ffffff" : "#94a3b8"}>
         {label}
       </Text>
     </group>
@@ -237,16 +243,16 @@ function SpecMatrix({ active, protocolId }) {
       </mesh>
       
       <group position={[0.05, 0.0, 0.08]}>
-        <Text fontSize={0.052} color={active ? "#ffffff" : "#94a3b8"} position={[0, 0.14, 0]}>
+        <Text fontSize={0.052} color="#ffffff" position={[0, 0.14, 0]}>
           {`LDR: ${protocolId.toUpperCase()}.JSON`}
         </Text>
-        <Text fontSize={0.046} color={active ? COLORS.active : "#94a3b8"} position={[0, 0.06, 0]}>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#ffffff"} position={[0, 0.06, 0]}>
           {`BASES: ${basisCount}`}
         </Text>
-        <Text fontSize={0.046} color={active ? COLORS.active : "#94a3b8"} position={[0, -0.02, 0]}>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#ffffff"} position={[0, -0.02, 0]}>
           {`QBER THR: ${qberLimit}`}
         </Text>
-        <Text fontSize={0.046} color={active ? COLORS.active : "#94a3b8"} position={[0, -0.1, 0]}>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#ffffff"} position={[0, -0.1, 0]}>
           PACKET: 256b
         </Text>
       </group>
@@ -275,13 +281,13 @@ function BinaryStream({ active }) {
       </mesh>
 
       <group position={[0, -0.1, 0.08]}>
-        <Text fontSize={0.045} color={active ? COLORS.active : "#94a3b8"} position={[0, 0.1, 0]}>
+        <Text fontSize={0.045} color={active ? COLORS.active : "#ffffff"} position={[0, 0.1, 0]}>
           {`ENTROPY: ${active ? entropy.toFixed(2) : "0.00"}%`}
         </Text>
-        <Text fontSize={0.046} color={active ? "#38bdf8" : "#64748b"} position={[0, 0.02, 0]}>
+        <Text fontSize={0.046} color={active ? "#38bdf8" : "#ffffff"} position={[0, 0.02, 0]}>
           Alice: 1 0 1 1 0 1
         </Text>
-        <Text fontSize={0.046} color={active ? "#38bdf8" : "#64748b"} position={[0, -0.06, 0]}>
+        <Text fontSize={0.046} color={active ? "#38bdf8" : "#ffffff"} position={[0, -0.06, 0]}>
           Bob:   1 0 1 1 0 1
         </Text>
       </group>
@@ -313,10 +319,10 @@ function PolarizationPlate({ active }) {
       </group>
       
       <group position={[0, -0.12, 0.08]}>
-        <Text fontSize={0.045} color={active ? "#a78bfa" : "#64748b"} position={[0, 0.06, 0]}>
+        <Text fontSize={0.045} color={active ? "#a78bfa" : "#ffffff"} position={[0, 0.06, 0]}>
           Bit: 1 ➔ Basis: × ➔ |↗⟩
         </Text>
-        <Text fontSize={0.045} color={active ? "#a78bfa" : "#64748b"} position={[0, 0.0, 0]}>
+        <Text fontSize={0.045} color={active ? "#a78bfa" : "#ffffff"} position={[0, 0.0, 0]}>
           Bit: 0 ➔ Basis: + ➔ |0⟩
         </Text>
       </group>
@@ -439,17 +445,17 @@ function SiftingGrid({ active }) {
       </group>
 
       <group position={[0, -0.06, 0.08]}>
-        <Text fontSize={0.044} color="#64748b" position={[0, 0.05, 0]}>SIFTING MATRIX</Text>
-        <Text fontSize={0.046} color={active ? COLORS.active : "#475569"} position={[0, 0.0, 0]}>
+        <Text fontSize={0.044} color="#ffffff" position={[0, 0.05, 0]}>SIFTING MATRIX</Text>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#ffffff"} position={[0, 0.0, 0]}>
           Alice: + × + ×
         </Text>
-        <Text fontSize={0.046} color={active ? COLORS.active : "#475569"} position={[0, -0.05, 0]}>
+        <Text fontSize={0.046} color={active ? COLORS.active : "#ffffff"} position={[0, -0.05, 0]}>
           Bob:   + + × ×
         </Text>
       </group>
       
       <group position={[0, -0.2, 0.08]}>
-        <Text fontSize={0.042} color={active ? COLORS.completed : "#475569"}>
+        <Text fontSize={0.042} color={active ? COLORS.completed : "#ffffff"}>
           COMPARED: 128 | MATCHED: 64
         </Text>
       </group>
@@ -463,7 +469,7 @@ function LiveMetricsColumns({ active, result }) {
   const rateRef = useRef();
 
   const displayedMetrics = useMemo(() => {
-    // If result has metrics, use them, but fallback individual missing properties safely to prevent crashing
+    // If result has metrics, use them, but fallback safely to prevent crashing
     const m = (result && result.metrics) ? result.metrics : {};
     return {
       qber: typeof m.qber === "number" ? m.qber : (typeof m.errorRate === "number" ? m.errorRate / 100 : 0.04),
@@ -508,7 +514,7 @@ function LiveMetricsColumns({ active, result }) {
       <Text position={[-0.15, 0.08, 0.1]} fontSize={0.044} color="#ff315e">
         {active ? `${(displayedMetrics.qber * 100).toFixed(0)}%` : "0%"}
       </Text>
-      <Text position={[-0.15, -0.23, 0.1]} fontSize={0.046} color="#64748b">QBER</Text>
+      <Text position={[-0.15, -0.23, 0.1]} fontSize={0.046} color="#ffffff">QBER</Text>
 
       {/* Trust Column */}
       <mesh ref={trustRef} position={[0, -0.18, 0.04]} scale={[1, 0.1, 1]}>
@@ -518,7 +524,7 @@ function LiveMetricsColumns({ active, result }) {
       <Text position={[0, 0.08, 0.1]} fontSize={0.044} color="#10b981">
         {active ? `${displayedMetrics.trust_score.toFixed(0)}%` : "100%"}
       </Text>
-      <Text position={[0, -0.23, 0.1]} fontSize={0.046} color="#64748b">TRST</Text>
+      <Text position={[0, -0.23, 0.1]} fontSize={0.046} color="#ffffff">TRST</Text>
 
       {/* Key Rate Column */}
       <mesh ref={rateRef} position={[0.15, -0.18, 0.04]} scale={[1, 0.1, 1]}>
@@ -528,7 +534,7 @@ function LiveMetricsColumns({ active, result }) {
       <Text position={[0.15, 0.08, 0.1]} fontSize={0.044} color="#38bdf8">
         {active ? (displayedMetrics.key_generation_rate || 0.45).toFixed(2) : "0.0"}
       </Text>
-      <Text position={[0.15, -0.23, 0.1]} fontSize={0.046} color="#64748b">RATE</Text>
+      <Text position={[0.15, -0.23, 0.1]} fontSize={0.046} color="#ffffff">RATE</Text>
     </group>
   );
 }
@@ -567,7 +573,7 @@ function LockStatus({ active, secure, finalized }) {
       )}
       
       <group position={[0, -0.16, 0.1]}>
-        <Text fontSize={0.044} color={isFinal ? (isSecure ? COLORS.completed : COLORS.eavesdrop) : "#cbd5e1"}>
+        <Text fontSize={0.044} color={isFinal ? (isSecure ? COLORS.completed : COLORS.eavesdrop) : "#ffffff"}>
           {isFinal ? (isSecure ? "SESSION SECURE" : "SESSION ABORTED") : "WAITING RESULT"}
         </Text>
       </group>
@@ -784,7 +790,7 @@ export default function QuantumScene({
             label="M-01: Init Specs"
             x={-3.3}
             y={0.0}
-            z={0.4}
+            z={0.0}
             active={activeNodeIdx === 0}
             completed={activeNodeIdx > 0}
           >
@@ -796,7 +802,7 @@ export default function QuantumScene({
             label="M-02: Key Gen"
             x={-2.2}
             y={0.0}
-            z={-0.4}
+            z={0.0}
             active={activeNodeIdx === 1}
             completed={activeNodeIdx > 1}
           >
@@ -808,7 +814,7 @@ export default function QuantumScene({
             label="M-03: Encoding"
             x={-1.1}
             y={0.0}
-            z={0.4}
+            z={0.0}
             active={activeNodeIdx === 2}
             completed={activeNodeIdx > 2}
           >
@@ -820,7 +826,7 @@ export default function QuantumScene({
             label="M-04: Q-Channel"
             x={0.0}
             y={0.0}
-            z={-0.4}
+            z={0.0}
             active={activeNodeIdx === 3}
             completed={activeNodeIdx > 3}
           >
@@ -833,7 +839,7 @@ export default function QuantumScene({
             label="M-05: Verification"
             x={1.1}
             y={0.0}
-            z={0.4}
+            z={0.0}
             active={activeNodeIdx === 4}
             completed={activeNodeIdx > 4}
           >
@@ -845,7 +851,7 @@ export default function QuantumScene({
             label="M-06: QDAE Analyser"
             x={2.2}
             y={0.0}
-            z={-0.4}
+            z={0.0}
             active={activeNodeIdx === 5}
             completed={activeNodeIdx > 5}
           >
@@ -857,7 +863,7 @@ export default function QuantumScene({
             label="M-07: Deliver Key"
             x={3.3}
             y={0.0}
-            z={0.4}
+            z={0.0}
             active={activeNodeIdx === 6}
             completed={activeNodeIdx > 6}
           >
