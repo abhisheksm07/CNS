@@ -184,8 +184,8 @@ LIVE_STEPS = [
     ("crc-generate",  18,   0.20),
     ("encrypt",       27,   0.20),
     ("quantum-encode", 36,  0.25),
-    ("transmit",      45,   0.75),   # packet in flight (Still enough time to hook)
-    ("intercept",     55,   0.75),   # attacker window
+    ("transmit",      45,   2.0),   # packet in flight (Still enough time to hook)
+    ("intercept",     55,   2.00),   # attacker window
     ("decrypt",       65,   0.20),
     ("crc-verify",    75,   0.20),
     ("basis-compare", 85,   0.25),
