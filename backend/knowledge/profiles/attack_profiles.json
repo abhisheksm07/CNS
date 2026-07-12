@@ -1,0 +1,42 @@
+{
+  "eavesdrop": {
+    "name": "Intercept-Resend (Eavesdropping)",
+    "qber_signature_min": 0.18,
+    "qber_signature_max": 0.50,
+    "entropy_drift_range": [0.0, 0.08],
+    "coherence_impact": "Low",
+    "detection_method": "QBER threshold breach",
+    "primary_indicator": "qber",
+    "description": "Attacker measures qubits in a random basis and resends. Causes ~25% QBER in BB84 (bases mismatched 50% of time, random outcome 50% of those)."
+  },
+  "quantum-noise": {
+    "name": "Environmental Quantum Noise",
+    "qber_signature_min": 0.03,
+    "qber_signature_max": 0.15,
+    "entropy_drift_range": [0.0, 0.05],
+    "coherence_impact": "High",
+    "detection_method": "Coherence score + QBER correlation",
+    "primary_indicator": "coherence_score",
+    "description": "Physical channel degradation (thermal, vibration, photon loss). Distinguishable from eavesdropping by lower QBER and coherence loss."
+  },
+  "crc-tamper": {
+    "name": "Payload Tampering (CRC Attack)",
+    "qber_signature_min": 0.0,
+    "qber_signature_max": 0.05,
+    "entropy_drift_range": [0.10, 1.0],
+    "coherence_impact": "None",
+    "detection_method": "CRC-32 integrity check",
+    "primary_indicator": "crc_valid",
+    "description": "Attacker modifies the encrypted payload. Classical CRC check detects byte-level tampering. Does not affect quantum channel."
+  },
+  "none": {
+    "name": "No Attack",
+    "qber_signature_min": 0.0,
+    "qber_signature_max": 0.10,
+    "entropy_drift_range": [0.0, 0.03],
+    "coherence_impact": "None",
+    "detection_method": "N/A",
+    "primary_indicator": "N/A",
+    "description": "Clean channel. All errors are from environmental noise only."
+  }
+}

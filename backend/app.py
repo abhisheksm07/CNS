@@ -18,7 +18,13 @@ import protocols   # triggers autodiscovery + registration of all 4 modules
 from protocols.registry import ProtocolModuleRegistry
 from protocols.specifications import SpecificationLoader
 from analytics.metrics import SecurityPropertyTable
+from analytics.benchmark import BenchmarkRunner, BUILT_IN_SCENARIOS
+from analytics.explainability import ExplainabilityEngine
+from analytics.recommendation import RecommendationEngine
 from execution.engine import ExecutionEngine, ExecutionConfig
+from experiments.manager import ExperimentManager
+from experiments.replay import ExperimentReplayer
+from reports.generator import ReportGenerator
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -433,6 +439,170 @@ def execute_protocol():
         socketio.emit("protocol:complete", result.to_dict())
         return jsonify(result.to_dict())
     except KeyError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+# ── Phase 7: Benchmark ────────────────────────────────────────────────────────
+
+@app.get("/api/benchmark/scenarios")
+def list_scenarios():
+    """List all built-in benchmark scenarios."""
+    return jsonify(BenchmarkRunner.list_scenarios())
+
+
+@app.route("/api/benchmark", methods=["POST", "OPTIONS"])
+def run_benchmark():
+    """Run all (or specified) protocols under a named scenario."""
+    if request.method == "OPTIONS":
+        return jsonify({"status": "ok"}), 200
+    data = request.get_json() or {}
+    try:
+        scenario_id  = data.get("scenario_id", "clean")
+        protocol_ids = data.get("protocol_ids", None)   # None = all registered
+        runs         = int(data.get("runs", 5))
+        key_length   = int(data.get("key_length", 48))
+
+        def run_in_background():
+            report = BenchmarkRunner.run(
+                scenario_id=scenario_id,
+                protocol_ids=protocol_ids,
+                runs=runs,
+                key_length=key_length,
+            )
+            push_log(
+                "success",
+                f"[BENCHMARK] Scenario '{scenario_id}' complete — winner: {report.winner.upper()}",
+                "benchmark",
+            )
+            socketio.emit("benchmark:complete", report.to_dict())
+
+        socketio.start_background_task(run_in_background)
+        return jsonify({"status": "running", "scenario_id": scenario_id})
+    except KeyError as exc:
+        return jsonify({"error": str(exc)}), 400
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+# ── Phase 8: Experiments ──────────────────────────────────────────────────────
+
+@app.get("/api/experiments")
+def list_experiments():
+    """List all stored experiments (metadata only)."""
+    return jsonify(ExperimentManager.list_all())
+
+
+@app.route("/api/experiments", methods=["POST"])
+def create_experiment():
+    """Create and immediately execute an experiment."""
+    data = request.get_json() or {}
+    try:
+        exp, exe, res = ExperimentManager.create_and_execute(
+            name=data.get("name", f"{data.get('protocol_id','bb84')} experiment"),
+            protocol_id=data.get("protocol_id", "bb84"),
+            scenario_id=data.get("scenario_id", "clean"),
+            config={
+                "message":     data.get("message", "Experiment payload."),
+                "attack":      data.get("attack", "none"),
+                "noise_level": data.get("noise_level", 0.0),
+                "key_length":  data.get("key_length", 48),
+            },
+            tags=data.get("tags", []),
+        )
+        push_log(
+            "info",
+            f"[EXPERIMENT] {exp.name} executed — "
+            f"{'ABORTED' if exe.aborted else 'SECURE'}",
+            "experiment",
+        )
+        socketio.emit("experiment:stored", {"experiment_id": exp.experiment_id})
+        return jsonify(ExperimentManager.get(exp.experiment_id))
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+@app.get("/api/experiments/<experiment_id>")
+def get_experiment(experiment_id: str):
+    """Get all 4 entities for a single experiment."""
+    try:
+        return jsonify(ExperimentManager.get(experiment_id))
+    except FileNotFoundError:
+        return jsonify({"error": f"Experiment '{experiment_id}' not found."}), 404
+
+
+@app.route("/api/experiments/compare", methods=["POST"])
+def compare_experiments():
+    """Compare multiple experiments side-by-side."""
+    data = request.get_json() or {}
+    ids  = data.get("experiment_ids", [])
+    if not ids:
+        return jsonify({"error": "'experiment_ids' is required."}), 400
+    return jsonify(ExperimentManager.compare(ids))
+
+
+@app.get("/api/experiments/<experiment_id>/export")
+def export_experiment(experiment_id: str):
+    """Download experiment data as JSON or CSV."""
+    fmt  = request.args.get("fmt", "json")
+    data = ExperimentManager.export(experiment_id, fmt)
+    content_type = "application/json" if fmt == "json" else "text/csv"
+    filename     = f"experiment_{experiment_id[:8]}.{fmt}"
+    from flask import Response
+    return Response(
+        data,
+        mimetype=content_type,
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@app.route("/api/experiments/<experiment_id>/replay", methods=["POST"])
+def replay_experiment(experiment_id: str):
+    """Trigger a Wireshark-style replay of a stored experiment."""
+    data  = request.get_json() or {}
+    speed = float(data.get("speed", 1.0))
+
+    def replay_bg():
+        try:
+            ExperimentReplayer.replay(experiment_id, socketio, speed=speed)
+        except Exception as exc:
+            socketio.emit("replay:error", {"experiment_id": experiment_id, "error": str(exc)})
+
+    socketio.start_background_task(replay_bg)
+    return jsonify({"status": "replaying", "experiment_id": experiment_id, "speed": speed})
+
+
+# ── Phase 10: Recommendation ──────────────────────────────────────────────────
+
+@app.route("/api/recommend", methods=["POST", "OPTIONS"])
+def recommend_protocol():
+    """Return a confidence-scored protocol recommendation."""
+    if request.method == "OPTIONS":
+        return jsonify({"status": "ok"}), 200
+    data = request.get_json() or {}
+    try:
+        rec = RecommendationEngine.recommend_from_dict(data)
+        return jsonify(rec.to_dict())
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+
+
+# ── Phase 11: Reports ─────────────────────────────────────────────────────────
+
+@app.route("/api/experiments/<experiment_id>/report", methods=["POST"])
+def generate_report(experiment_id: str):
+    """Generate and persist an 8-section Report for a stored experiment."""
+    fmt = (request.get_json() or {}).get("fmt", "json")
+    try:
+        report = ReportGenerator.save(experiment_id)
+        return jsonify(report) if fmt == "json" else \
+               __import__('flask').Response(
+                   ReportGenerator.generate(experiment_id, fmt="csv"),
+                   mimetype="text/csv",
+                   headers={"Content-Disposition": f"attachment; filename=report_{experiment_id[:8]}.csv"},
+               )
+    except ValueError as exc:
         return jsonify({"error": str(exc)}), 400
     except Exception as exc:
         return jsonify({"error": str(exc)}), 500

@@ -1,0 +1,46 @@
+{
+  "bb84": {
+    "ideal_qber_threshold": 0.11,
+    "avg_key_efficiency": 0.50,
+    "noise_tolerance_score": 0.55,
+    "attack_detection_score": 0.72,
+    "communication_overhead": 1.0,
+    "best_scenarios": ["clean", "low_noise"],
+    "worst_scenarios": ["high_noise", "worst_case"],
+    "noise_score_weight": 0.55,
+    "security_weight": 0.72
+  },
+  "b92": {
+    "ideal_qber_threshold": 0.11,
+    "avg_key_efficiency": 0.75,
+    "noise_tolerance_score": 0.30,
+    "attack_detection_score": 0.58,
+    "communication_overhead": 0.7,
+    "best_scenarios": ["clean"],
+    "worst_scenarios": ["high_noise", "mitm", "worst_case"],
+    "noise_score_weight": 0.30,
+    "security_weight": 0.58
+  },
+  "e91": {
+    "ideal_qber_threshold": 0.05,
+    "avg_key_efficiency": 0.25,
+    "noise_tolerance_score": 0.80,
+    "attack_detection_score": 0.95,
+    "communication_overhead": 2.0,
+    "best_scenarios": ["mitm", "clean"],
+    "worst_scenarios": ["packet_loss", "worst_case"],
+    "noise_score_weight": 0.80,
+    "security_weight": 0.95
+  },
+  "sixstate": {
+    "ideal_qber_threshold": 0.167,
+    "avg_key_efficiency": 0.33,
+    "noise_tolerance_score": 0.85,
+    "attack_detection_score": 0.91,
+    "communication_overhead": 1.5,
+    "best_scenarios": ["high_noise", "mitm", "worst_case"],
+    "worst_scenarios": ["clean"],
+    "noise_score_weight": 0.85,
+    "security_weight": 0.91
+  }
+}

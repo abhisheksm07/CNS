@@ -1,0 +1,537 @@
+{
+  "result_id": "6f759231-a6bd-4bed-9ea0-aa4caecae5fb",
+  "execution_id": "35f116c0-9c16-4dc2-a68d-41824439f500",
+  "experiment_id": "9c1e08b0-b0cc-4982-b0a4-de1c4b5b1731",
+  "metrics": {
+    "protocol_name": "E91 Protocol",
+    "protocol_id": "e91",
+    "qber": 0.8,
+    "basis_match_rate": 0.354,
+    "discard_rate": 0.646,
+    "key_generation_rate": 0.25,
+    "raw_bits": 48,
+    "sifted_bits": 17,
+    "final_key_bits": 12,
+    "attack_detected": false,
+    "attack_detection_score": 0.0,
+    "security_score": 0.0,
+    "trust_score": 0.0,
+    "execution_time_ms": 0.28,
+    "communication_overhead": 2.0,
+    "noise_resilience": 0.85,
+    "recommended_use_case": "maximum security scenarios"
+  },
+  "transmission": {
+    "original": "Test",
+    "encrypted": "1Q0ax0+kRfUBkThcoOVzYw==",
+    "iv": "+Z1Xp53dfwIYi/BQYHJybA==",
+    "decrypted": "Test",
+    "sharedSecret": "74b11921dd81ab76cdab21768c64dd6530e0ca97a3db50ab7f62415c17d0c9be",
+    "alicePublic": "9185294644b1297e0e3127a07cd3dd42",
+    "bobPublic": "ff3e65bf7e6b782a084dfac7d3076eaf",
+    "crc": "784DD132",
+    "receivedCrc": "784DD132",
+    "crcValid": true,
+    "aesBits": 256,
+    "intercepted": true
+  },
+  "quantum_state": {
+    "qber": 0.8,
+    "basis_match_rate": 0.354,
+    "attack_detected": false
+  },
+  "analytics": {
+    "txId": "pef-e91",
+    "metrics": {
+      "qber": 0.8,
+      "entropy": 2.0,
+      "entropyDrift": 0.7484,
+      "coherence": 0.954,
+      "network": {
+        "jitter": 0.043,
+        "delay_variance": 0.023,
+        "retransmissions": 0
+      }
+    },
+    "intelligence": {
+      "trustScore": 39.1,
+      "threatLevel": "HIGH",
+      "inference": {
+        "type": "EAVESDROP",
+        "confidence": 0.98,
+        "diagnosis": "Significant QBER detected. High probability of passive quantum observation."
+      }
+    },
+    "protocol_metrics": {
+      "protocol_name": "E91 Protocol",
+      "protocol_id": "e91",
+      "qber": 0.8,
+      "basis_match_rate": 0.354,
+      "discard_rate": 0.646,
+      "key_generation_rate": 0.25,
+      "raw_bits": 48,
+      "sifted_bits": 17,
+      "final_key_bits": 12,
+      "attack_detected": false,
+      "attack_detection_score": 0.0,
+      "security_score": 0.0,
+      "trust_score": 0.0,
+      "execution_time_ms": 0.28,
+      "communication_overhead": 2.0,
+      "noise_resilience": 0.85,
+      "recommended_use_case": "maximum security scenarios"
+    }
+  },
+  "explanation": {
+    "protocol": "E91 Protocol",
+    "protocol_note": "E91 uses entangled EPR pairs. Alice and Bob each measure one qubit from each pair along randomly chosen angles. Security is verified by checking the CHSH parameter S = E(a,b) - E(a,b') + E(a',b) + E(a',b'). Quantum mechanics predicts |S| \u2264 2\u221a2 \u2248 2.83 for entangled pairs. Any eavesdropping breaks the entanglement, reducing |S| toward the classical bound of 2.",
+    "total_rounds": 48,
+    "kept_rounds": 17,
+    "discarded_rounds": 31,
+    "qber_observed": 0.8,
+    "qber_threshold": 0.05,
+    "chsh_s_value": 2.0333,
+    "chsh_threshold": 2.0,
+    "chsh_max_quantum": 2.828,
+    "threshold_source": "e91.json \u2192 bell_inequality_threshold",
+    "security_conclusion": "SECURE",
+    "action_taken": "Key accepted (Bell inequality confirmed entanglement).",
+    "security_impact": "|S| = 2.0333 > 2.0. Entanglement confirmed. Quantum mechanics predicts |S| \u2264 2.828.",
+    "suggested_improvement": "E91 confirmed entanglement. This is the strongest security guarantee available.",
+    "decisions": [
+      {
+        "round": 0,
+        "alice_angle_index": 2,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 1,
+        "alice_angle_index": 0,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 2,
+        "alice_angle_index": 0,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 0, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 3,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 4,
+        "alice_angle_index": 1,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 5,
+        "alice_angle_index": 0,
+        "bob_angle_index": 0,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 6,
+        "alice_angle_index": 2,
+        "bob_angle_index": 2,
+        "alice_bit": 0,
+        "bob_bit": 1,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 7,
+        "alice_angle_index": 0,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 0, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 8,
+        "alice_angle_index": 2,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 9,
+        "alice_angle_index": 0,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 10,
+        "alice_angle_index": 1,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 11,
+        "alice_angle_index": 2,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 2, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 12,
+        "alice_angle_index": 2,
+        "bob_angle_index": 2,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 13,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 14,
+        "alice_angle_index": 2,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 2, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 15,
+        "alice_angle_index": 1,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 16,
+        "alice_angle_index": 0,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 1,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 17,
+        "alice_angle_index": 1,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 2. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 18,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 19,
+        "alice_angle_index": 2,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 20,
+        "alice_angle_index": 0,
+        "bob_angle_index": 2,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 21,
+        "alice_angle_index": 1,
+        "bob_angle_index": 2,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 2. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 22,
+        "alice_angle_index": 1,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 23,
+        "alice_angle_index": 0,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 0, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 24,
+        "alice_angle_index": 2,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 2, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 25,
+        "alice_angle_index": 0,
+        "bob_angle_index": 0,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 26,
+        "alice_angle_index": 1,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 27,
+        "alice_angle_index": 1,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 2. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 28,
+        "alice_angle_index": 0,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 29,
+        "alice_angle_index": 0,
+        "bob_angle_index": 0,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 30,
+        "alice_angle_index": 1,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 31,
+        "alice_angle_index": 0,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 32,
+        "alice_angle_index": 2,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 2, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 33,
+        "alice_angle_index": 1,
+        "bob_angle_index": 2,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 2. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 34,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 35,
+        "alice_angle_index": 2,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 2, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 36,
+        "alice_angle_index": 0,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 0, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 37,
+        "alice_angle_index": 2,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 0. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 38,
+        "alice_angle_index": 1,
+        "bob_angle_index": 2,
+        "alice_bit": 0,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 2. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 39,
+        "alice_angle_index": 0,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 0, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 40,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 41,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 42,
+        "alice_angle_index": 1,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 2. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 43,
+        "alice_angle_index": 0,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 0, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 44,
+        "alice_angle_index": 2,
+        "bob_angle_index": 2,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "USED FOR BELL TEST + KEY",
+        "reason": "Alice angle index 2, Bob angle index 2. Matching angle subset \u2014 bits contribute to both key and CHSH test."
+      },
+      {
+        "round": 45,
+        "alice_angle_index": 0,
+        "bob_angle_index": 1,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 0, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 46,
+        "alice_angle_index": 2,
+        "bob_angle_index": 1,
+        "alice_bit": 1,
+        "bob_bit": 1,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 2, Bob angle index 1. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      },
+      {
+        "round": 47,
+        "alice_angle_index": 1,
+        "bob_angle_index": 0,
+        "alice_bit": 0,
+        "bob_bit": 0,
+        "action": "BELL TEST ONLY",
+        "reason": "Alice angle index 1, Bob angle index 0. Non-matching angle subset \u2014 bits used only for CHSH inequality check."
+      }
+    ]
+  },
+  "created_at": "2026-07-12T12:44:27.483+00:00"
+}
