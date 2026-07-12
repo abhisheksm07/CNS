@@ -12,7 +12,7 @@ const COLORS = {
   noise: "#c084fc",        // Light purple for noise
   eavesdrop: "#ff315e",    // Hot pink for eavesdropping
   crc: "#ffd166",          // Yellow for CRC tampering
-  trace: "#1e293b",        // Dark motherboard trace color
+  trace: "#475569",        // Brighter slate trace color for visibility
 };
 
 // Map simulation steps to our 7 Protocol Execution Graph (PEG) nodes in 3D space (X, Y, Z)
@@ -79,11 +79,11 @@ function Connector3D({ start, end, active, color }) {
 
   return (
     <mesh ref={meshRef}>
-      <cylinderGeometry args={[0.016, 0.016, 1, 8]} />
+      <cylinderGeometry args={[0.038, 0.038, 1, 8]} />
       <meshStandardMaterial
         color={color}
         emissive={color}
-        emissiveIntensity={active ? 2.5 : 0.05}
+        emissiveIntensity={active ? 2.5 : 0.35}
         roughness={0.2}
         metalness={0.8}
       />
