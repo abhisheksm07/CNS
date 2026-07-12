@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState, useEffect, useCallback } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Stars, Sparkles, Text, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { SIMULATION_STEPS } from "../simulation/simulationSteps.js";
@@ -42,12 +42,97 @@ function getPacketColor(activeNodeIdx) {
   return "#f59e0b"; // Gold/Orange (Final release / AES ciphertext payload)
 }
 
+// ────────── CINEMATIC CAMERA DIRECTOR ────────────────────────────────────────
+
+function CameraManager({ activeNode, isIdle }) {
+  const { camera, controls } = useThree();
+  const lastInteractionTime = useRef(0);
+  const currentTarget = useRef(new THREE.Vector3(0, 0, 0));
+
+  useEffect(() => {
+    const handleInteract = () => {
+      lastInteractionTime.current = Date.now();
+    };
+    window.addEventListener("mousedown", handleInteract);
+    window.addEventListener("wheel", handleInteract);
+    window.addEventListener("touchstart", handleInteract);
+    return () => {
+      window.removeEventListener("mousedown", handleInteract);
+      window.removeEventListener("wheel", handleInteract);
+      window.removeEventListener("touchstart", handleInteract);
+    };
+  }, []);
+
+  useFrame(() => {
+    // If the user manually panned/zoomed within the last 5 seconds, suspend auto-tracking
+    if (Date.now() - lastInteractionTime.current < 5000) return;
+
+    const targetPos = new THREE.Vector3(0, 0.4, 4.2); // Wide Overview
+    const targetLook = new THREE.Vector3(0, 0, 0);
+
+    if (!isIdle && activeNode) {
+      // Cinematic zoom: close-up tracking the active node coordinates
+      targetPos.set(activeNode.x, activeNode.y + 0.16, activeNode.z + 1.35);
+      targetLook.set(activeNode.x, activeNode.y, activeNode.z);
+    }
+
+    // Smoothly interpolate position
+    camera.position.lerp(targetPos, 0.05);
+
+    // Smoothly interpolate target direction
+    if (controls) {
+      controls.target.lerp(targetLook, 0.05);
+      controls.update();
+    } else {
+      currentTarget.current.lerp(targetLook, 0.05);
+      camera.lookAt(currentTarget.current);
+    }
+  });
+
+  return null;
+}
+
+// ────────── DYNAMIC SPORTLIGHT TRACKER ───────────────────────────────────────
+
+function DynamicActiveLight({ activeNode, isIdle }) {
+  const lightRef = useRef();
+
+  useFrame(() => {
+    if (lightRef.current) {
+      let targetX = 0;
+      let targetZ = 2.0;
+      let targetIntensity = 12.0;
+
+      if (!isIdle && activeNode) {
+        targetX = activeNode.x;
+        targetZ = activeNode.z + 1.2;
+        targetIntensity = 32.0; // Dynamic spotlight focus during processing
+      }
+
+      lightRef.current.position.x = THREE.MathUtils.lerp(lightRef.current.position.x, targetX, 0.06);
+      lightRef.current.position.z = THREE.MathUtils.lerp(lightRef.current.position.z, targetZ, 0.06);
+      lightRef.current.intensity = THREE.MathUtils.lerp(lightRef.current.intensity, targetIntensity, 0.06);
+    }
+  });
+
+  return (
+    <spotLight
+      ref={lightRef}
+      position={[0, 4, 2]}
+      intensity={12}
+      angle={0.52}
+      penumbra={0.9}
+      color="#ffffff"
+    />
+  );
+}
+
 // ────────── 3D SCENIC SCAFFOLD CAGE ──────────────────────────────────────────
 
 function CircuitScaffolding() {
   return (
     <group>
-      {/* 3D structural bounding box cage to anchor the space layout */}
+      {/* Bounding box grid cage to anchor the space layout */}
       <mesh position={[0, -0.05, 0]}>
         <boxGeometry args={[7.8, 2.0, 1.4]} />
         <meshStandardMaterial color="#0f172a" wireframe transparent opacity={0.06} />
@@ -295,6 +380,7 @@ function BinaryStream({ active }) {
   );
 }
 
+// Basis Polarization Plate
 function PolarizationPlate({ active }) {
   const vectorRef = useRef();
   
@@ -765,13 +851,17 @@ export default function QuantumScene({
       
       {/* Canvas Viewport */}
       <div className={isFullscreen ? "relative h-screen w-screen" : "relative h-[48vh] w-full min-h-[420px]"}>
-        <Canvas camera={{ position: [0, 0, 4.2], fov: 52 }}>
+        <Canvas camera={{ position: [0, 0.4, 4.2], fov: 52 }}>
           <color attach="background" args={["#060814"]} />
           <ambientLight intensity={0.88} />
           <pointLight position={[-2, 3, 2]} intensity={18} color="#ffffff" />
           <pointLight position={[2, 3, 2]} intensity={18} color={COLORS.active} />
           <directionalLight position={[0, 5, 4]} intensity={2.5} color="#ffffff" />
           
+          {/* Dynamic follow-light and cinematic camera director */}
+          <DynamicActiveLight activeNode={activeNode} isIdle={isIdle} />
+          <CameraManager activeNode={activeNode} isIdle={isIdle} />
+
           <Stars radius={25} depth={15} count={800} factor={2} saturation={0.5} fade speed={1} />
           <Sparkles count={30} scale={[6, 1.8, 1.8]} size={1.8} speed={0.4} color={COLORS.active} opacity={0.6} />
 
