@@ -40,13 +40,13 @@ function InteractiveCamera({ activeNodeIdx }) {
   useFrame(({ camera }) => {
     let targetX = 0;
     let targetY = 1.8;
-    let targetZ = 5.2;
+    let targetZ = 6.2;
 
     const node = PEG_NODES[activeNodeIdx];
     if (node) {
       targetX = node.x;
       targetY = 1.4;
-      targetZ = 2.8;
+      targetZ = 3.8;
     }
 
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.05);
@@ -381,7 +381,7 @@ export default function QuantumScene({
       
       {/* Canvas Viewport */}
       <div className={isFullscreen ? "relative h-screen w-screen" : "relative h-[48vh] w-full min-h-[420px]"}>
-        <Canvas camera={{ position: [0, 1.8, 5.2], fov: 52 }}>
+        <Canvas camera={{ position: [0, 1.8, 6.2], fov: 52 }}>
           <color attach="background" args={["#030510"]} />
           <ambientLight intensity={0.28} />
           <pointLight position={[0, 4, 3]} intensity={8} color={COLORS.active} />
@@ -442,7 +442,7 @@ export default function QuantumScene({
 
           </Float>
 
-          <OrbitControls enableZoom={false} enablePan={false} maxPolarAngle={Math.PI / 2} minPolarAngle={Math.PI / 3} />
+          <OrbitControls enableZoom={true} enablePan={false} maxPolarAngle={Math.PI / 2} minPolarAngle={Math.PI / 3} />
         </Canvas>
 
         {/* 📋 Experiment HUD Overlay (Layer 12) */}
